@@ -11,17 +11,36 @@ import net.minecraftforge.gametest.*;
 @GameTestHolder("specialpickaxes")
 @PrefixGameTestTemplate(false)
 public final class FaultsongQuakeGameTests {
+    @GameTest(template="empty",batch="faultsong_quake_target_cap")
+    public static void denseHostilesStillRespectThirtyTwoTargetLimit(GameTestHelper h){
+        var p=SeismicReworkGameTests.player(h,ArtifactKind.CHOIR);
+        var mobs=new java.util.ArrayList<net.minecraft.world.entity.monster.Zombie>();
+        try{
+            for(int i=0;i<40;i++){
+                var mob=EntityType.ZOMBIE.create(h.getLevel());mob.setNoAi(true);
+                mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);mob.setHealth(100);
+                mob.setPos(p.getX()+2+(i%4)*.2,p.getY(),p.getZ()+(i/4)*.2);
+                h.assertTrue(h.getLevel().addFreshEntity(mob),"dense target joins native entity index");mobs.add(mob);
+            }
+            h.assertTrue(FaultsongQuake.start(p,p.getMainHandItem()),"dense pulse starts");
+            long hit=mobs.stream().filter(mob->mob.getHealth()<100).count();
+            h.assertTrue(hit==32,"exact target cap32, actual="+hit);
+            h.assertTrue(mobs.stream().filter(mob->mob.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)).count()==32&&!WorkQueue.busy(p),"no additional crowd-control targets or mining queue");
+        }finally{mobs.forEach(net.minecraft.world.entity.Entity::discard);MiningObservations.forget(p);}
+        h.succeed();
+    }
     @GameTest(template="empty",batch="faultsong_quake_claim")
     public static void targetClaimCanDenyShockwaveWithoutMiningOrDamage(GameTestHelper h){
         var p=SeismicReworkGameTests.player(h,ArtifactKind.CHOIR);var zombie=EntityType.ZOMBIE.create(h.getLevel());
         zombie.setPos(p.getX()+4,p.getY(),p.getZ());h.getLevel().addFreshEntity(zombie);
+        int[] denied={0};
         java.util.function.Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> deny=event->{
-            if(event.player==p&&event.target.equals(zombie.blockPosition()))event.setCanceled(true);
+            if(event.player==p&&event.target.equals(zombie.blockPosition())){denied[0]++;event.setCanceled(true);}
         };
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,deny);
         try{
             h.assertTrue(FaultsongQuake.start(p,p.getMainHandItem()),"origin allowed: visible pulse may fire");
-            h.assertTrue(zombie.getHealth()==zombie.getMaxHealth()&&!zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)&&!WorkQueue.busy(p),"denied target is not damaged, slowed or excavated");
+            h.assertTrue(denied[0]==1&&zombie.getHealth()==zombie.getMaxHealth()&&!zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)&&!WorkQueue.busy(p),"denied target is not damaged, slowed or excavated");
         }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);zombie.discard();MiningObservations.forget(p);}
         h.succeed();
     }
