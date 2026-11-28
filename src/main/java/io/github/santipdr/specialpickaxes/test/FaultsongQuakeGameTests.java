@@ -55,7 +55,6 @@ public final class FaultsongQuakeGameTests {
     @GameTest(template="empty",batch="faultsong_quake_identity")
     public static void quakeDamagesAndLaunchesHostilesWithoutExcavatingOrHarmingAnimals(GameTestHelper h){
         var p=SeismicReworkGameTests.player(h,ArtifactKind.CHOIR);var level=h.getLevel();
-        p.setPos(p.getX()+8192,level.getMaxBuildHeight()-24,p.getZ()+8192);
         var at=p.blockPosition().south(4);level.setBlock(at,Blocks.TERRACOTTA.defaultBlockState(),2);
         var zombie=EntityType.ZOMBIE.create(level);var cow=EntityType.COW.create(level);
         var remote=EntityType.ZOMBIE.create(level);
@@ -63,9 +62,10 @@ public final class FaultsongQuakeGameTests {
             zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);zombie.setHealth(100);zombie.setPos(p.getX()+4,p.getY(),p.getZ());
             cow.setPos(p.getX()-4,p.getY(),p.getZ());float health=cow.getHealth();
             remote.setPos(p.getX()+30,p.getY(),p.getZ());
-            level.addFreshEntity(zombie);level.addFreshEntity(cow);level.addFreshEntity(remote);
+            h.assertTrue(level.addFreshEntity(zombie)&&level.addFreshEntity(cow)&&level.addFreshEntity(remote),"native fixture entities join loaded test area");
+            h.assertTrue(level.hasChunkAt(zombie.blockPosition()),"hostile permission target is in a loaded chunk");
             h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.CHOIR),"real alternate fires quake instead of larger mining signature");
-            h.assertTrue(zombie.getHealth()<100&&zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)&&zombie.getDeltaMovement().y>0,"hostile damaged, staggered and launched");
+            h.assertTrue(zombie.getHealth()<100&&zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)&&zombie.getDeltaMovement().y>0,"hostile damaged, staggered and launched: health="+zombie.getHealth()+" slow="+zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)+" motion="+zombie.getDeltaMovement());
             h.assertTrue(cow.getHealth()==health&&!cow.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)&&remote.getHealth()==remote.getMaxHealth(),"animals and out of range hostiles untouched");
             h.assertTrue(!WorkQueue.busy(p)&&level.getBlockState(at).is(Blocks.TERRACOTTA),"secondary never starts excavation or edits terrain");
         }finally{zombie.discard();cow.discard();remote.discard();WorkQueue.cancel(p);MiningObservations.forget(p);}

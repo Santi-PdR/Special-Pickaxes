@@ -65,11 +65,11 @@ public final class SeismicReworkGameTests {
         h.assertTrue(ResonantFault.start(p,p.getMainHandItem(),ResonantFault.Form.CASCADE),"secondary starts cascade");drain(p);
         h.assertTrue(h.getLevel().getBlockState(at).isAir()&&h.getLevel().getBlockState(fault).isAir()&&h.getLevel().getBlockState(gap).is(Blocks.STONE),"vertical sheets: center="+h.getLevel().getBlockState(at)+" fault="+h.getLevel().getBlockState(fault)+" gap="+h.getLevel().getBlockState(gap)+" status="+WorkQueue.status(p)+" remaining="+WorkQueue.remaining(p)+" reason="+WorkQueue.pauseReason(p));finish(h,p);
     }
-    @GameTest(template="empty",batch="reform_604_03") public static void worldbreakerCopiesBothSeismicGeometries(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_604_03") public static void worldbreakerCopiesSeismicFanAndNonMiningQuake(GameTestHelper h){
         var p=player(h,ArtifactKind.WORLDBREAKER);var at=target(h,p);var tool=p.getMainHandItem();tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.CHOIR.id);
         h.assertTrue(ArtifactActions.primary(p,tool,ArtifactKind.WORLDBREAKER),"copied fan starts");drain(p);h.assertTrue(h.getLevel().getBlockState(at).isAir(),"copied fan executes");
-        h.getLevel().setBlockAndUpdate(at,Blocks.STONE.defaultBlockState());h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER),"copied cascade starts");drain(p);
-        h.assertTrue(h.getLevel().getBlockState(at).isAir(),"copied cascade executes");finish(h,p);
+        h.getLevel().setBlockAndUpdate(at,Blocks.STONE.defaultBlockState());h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER),"copied quake starts");drain(p);
+        h.assertTrue(!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"copied quake leaves terrain intact instead of mining another geometry");finish(h,p);
     }
     @GameTest(template="empty",batch="reform_604_04") public static void seismicWorkPreservesPlacedBlocksContainersFluidsAndClaims(GameTestHelper h){
         var p=player(h,ArtifactKind.CHOIR);var at=target(h,p);var placed=at.east();var chest=at.west();var fluid=at.above();var denied=at.below();
@@ -117,8 +117,8 @@ public final class SeismicReworkGameTests {
     }
     @GameTest(template="empty",batch="reform_604_10") public static void seismicAlternateCanCancelAndNeverLoadsRemoteChunks(GameTestHelper h){
         var p=player(h,ArtifactKind.CHOIR);var at=target(h,p);
-        h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&WorkQueue.busy(p),"alternate starts through server orchestration");
-        h.assertTrue(RelicControl.execute(p,ArtifactKind.CHOIR,RelicControl.Action.ALT_SKILL)&&!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"second alternate cancels before execution");
+        h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&!WorkQueue.busy(p),"instant quake executes through server orchestration without mining job");
+        h.assertTrue(!ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"cooldown blocks replay and quake leaves aimed terrain intact");
         var remote=new BlockPos(1200000,100,1200000);var program=new ResonantFault(remote,Direction.SOUTH,ResonantFault.Form.FAN);
         h.assertTrue(!h.getLevel().hasChunkAt(remote)&&!program.next(p).apply(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&!h.getLevel().hasChunkAt(remote),"missing chunks stay unloaded");finish(h,p);
     }

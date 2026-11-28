@@ -1398,7 +1398,12 @@ public final class PickaxeGameTests {
     }
     @GameTest(template="empty",batch="rework_each_151") public static void dawnNovaLeavesCreaturesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
     @GameTest(template="empty",batch="rework_each_152") public static void axiomExposureLeavesProjectilesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.AXIOM);}
-    @GameTest(template="empty",batch="rework_each_153") public static void choirCascadeIsMiningOnly(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.CHOIR);}
+    @GameTest(template="empty",batch="rework_each_153") public static void choirQuakeRecoversCooldownWithoutMining(GameTestHelper h){
+        var p=player(h,ArtifactKind.CHOIR);var at=target(h);var tool=p.getMainHandItem();
+        ArtifactState.of(p,ArtifactKind.CHOIR).putLong("alternateReady",Long.MAX_VALUE);
+        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.CHOIR)&&!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"quake recovers malformed deadline but never becomes excavation");
+        h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.CHOIR),"normal quake cooldown prevents immediate replay");finish(h,p);
+    }
     @GameTest(template="empty",batch="rework_each_154") public static void dawnNovaRecoversItsCooldown(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
     @GameTest(template="empty",batch="rework_each_155") public static void alternateRejectsDetachedToolsAndMismatchedKinds(GameTestHelper h){
         var wearer=player(h,ArtifactKind.PALIMPSEST);var tool=wearer.getMainHandItem();
