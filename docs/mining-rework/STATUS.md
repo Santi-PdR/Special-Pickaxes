@@ -1,3 +1,18 @@
+## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
+
+Fuente de ejecución más reciente: `fe04b3e8bba117f68d7ed05340b577b2aa417731`, CI [46201040063](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46201040063) **SUCCESS**. Compilación/218JUnit y **629 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia descargada en `/tmp/quakeclientok`; no es una nueva publicación ni cierre de reforma.
+
+- **Ícaro:** primaria de alas autoradas restaurada antes de interceptores; prueba distante12frente/8lateral/4arriba. Secundaria asciende físicamente hasta altura de superficie retenida al excavar, con límite temporal/bordes/claims/fluidos/irrompibles conservados. Cliente survival atraviesa53capas continuas, sube61.592921151501486 en total, paso máximo1.3076000118255422;53cobblestone exactos recogidos (0mundo/53inventario), aterriza sin daño. Guard independiente del empuje/cancelación y con vencimiento/consumo al aterrizar; noTP.
+- **Éxtasis/Stasis:** restaurada barrera fija/móvil original autorada. Ambos modos producen `STASIS_BARRIER_OK remaining=1199`, sin cola minera. No se confunde campoactivo con campo invisible: conserva red de frontera visible y efectos previos.
+- **Faultsong:** primaria frente sísmicoFAN amplio (prueba20frente/16lateral). Secundaria onda de choque, no excavación: daño24 nativo antes de armadura/eventos, lanzamiento y ralentizaciónV5s, radio24, máximo32hostiles y consulta1024; no jugadores/animales/aliados ni terreno. Los629GT incluyen40hostiles→32alcanzados, permiso de objetivo denegado y callback con movimiento/reentrada. Cliente survival con X/red aceptada informa `FAULTSONG_QUAKE_OK health=76.96 y=100.0 slow=true terrain=intact animal=intact`; aserción observa impulso vertical positivo o subida, no exige altura arbitraria tras13ms. Sin explosión real ni loot añadido.
+- **Mano/pico:** `shouldCauseReequipAnimation` ignora cambiosNBT de estado/progreso/finalización; slot/ítem distintos siguen animando. Regresión aprobada; no constituye medición visual de todos los clientes/modpacks.
+
+Fallos previos no se ocultan: CI45824957713 pasó624GT pero cliente rechazaba barreraStasis por contrato obsoleto; CI46180573776 falló cuatro casosFaultsong (tres exigían secundaria minera rechazada, uno fixture remoto con entidades no necesariamente consultables). Corregidos contratos preservando cooldown/eco/cancelación/sin cargar remotos y fixture de combate nativo en área cargada; nueva CI completa aprobada.
+
+**Pendiente:** rediseñar las demás secundarias todavía equivalentes a primarias y revisar sus identidades/impacto jugable. No afirmar que estas validaciones prueban balanceOP, TPS/FPS ni compatibilidad universal. No nuevas texturas/modelos ni cambios a originalesIridium/Strata. No publicar alpha.60 ni reemplazo parcial de la reforma.
+
+## Estado histórico de la descarga dev.1 (no incluye las correcciones anteriores)
+
 ## Reforma 7 — dev.1 publicada para prueba solicitada; revisión global aún abierta
 
 Última fuente probada `7ac57b865208098355fc88f6121b49aea58029bb`, CI `45493428135` **SUCCESS**: 218 JUnit (0 fallos/errores/omisiones), **620 GameTests**, servidor y cliente real (32 escenas históricas/64 tooltips, no 32 habilidades nuevas). Evidencia descargada y examinada. `POUCH_MENU_OK` físico, Curios sin minería, Ícaro abre ambos techos, Worldbreaker brecha acotada, loot nativo Worldloom. Modelos/texturas y originales Iridium/Strata conservados.
