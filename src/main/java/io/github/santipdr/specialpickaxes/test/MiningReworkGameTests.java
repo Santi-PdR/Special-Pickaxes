@@ -110,7 +110,7 @@ public final class MiningReworkGameTests {
     private static BlockPos longBridgeFixture(GameTestHelper h,ServerPlayer p){
         var base=h.absolutePos(new BlockPos(5,100,7));p.setPos(base.getX()+.5,base.getY(),base.getZ()+.5);p.setYRot(0);
         var floor=p.blockPosition().below();
-        for(int depth=1;depth<=65;depth++)h.getLevel().setBlockAndUpdate(floor.south(depth),Blocks.AIR.defaultBlockState());
+        for(int depth=1;depth<=65;depth++)for(int y=0;y<=2;y++)h.getLevel().setBlockAndUpdate(floor.south(depth).above(y),Blocks.AIR.defaultBlockState());
         return floor;
     }
     @GameTest(template="empty",batch="rework_each_321") public static void worldloomBridgePaysExactlyOneFullOffhandStackFor64Blocks(GameTestHelper h){

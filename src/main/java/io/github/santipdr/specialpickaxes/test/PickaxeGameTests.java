@@ -190,7 +190,7 @@ public final class PickaxeGameTests {
         player.setPos(player.position().add(0,30,0));player.setXRot(-90);
         for(int y=0;y<=35;y++)h.getLevel().setBlockAndUpdate(player.blockPosition().above(y),Blocks.AIR.defaultBlockState());
         var first=player.blockPosition().below().relative(player.getDirection());
-        for(int n=0;n<9;n++)h.getLevel().setBlockAndUpdate(first.relative(player.getDirection(),n),Blocks.AIR.defaultBlockState());
+        for(int n=0;n<9;n++)for(int y=0;y<=2;y++)h.getLevel().setBlockAndUpdate(first.relative(player.getDirection(),n).above(y),Blocks.AIR.defaultBlockState());
         return first;
     }
     @GameTest(template="empty",batch="rework_each_196") public static void worldloomBridgeNeedsNoAimAndOnlyConsumesOffhand(GameTestHelper h){

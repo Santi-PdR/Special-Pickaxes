@@ -32,9 +32,9 @@ public final class WorldloomHarvestGameTests {
         Consumer<BlockEvent.BreakEvent> seal=e->{if(e.getPlayer()==p&&e.getPos().equals(at))level.setBlockAndUpdate(at.above(),Blocks.STONE.defaultBlockState());};MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,BlockEvent.BreakEvent.class,seal);
         try{drain(p);h.assertTrue(level.getBlockState(at).is(Blocks.DIAMOND_ORE),"ore sealed during callback is not harvested");}finally{MinecraftForge.EVENT_BUS.unregister(seal);finish(h,p);}
     }
-    @GameTest(template="empty",batch="worldloom_harvest_03") public static void copiedHarvestNeverFallsBackToPaidBridge(GameTestHelper h){
+    @GameTest(template="empty",batch="worldloom_harvest_03") public static void copiedCausewayNeedsMaterialsAndNeverHarvestsOre(GameTestHelper h){
         var p=player(h,ArtifactKind.WORLDBREAKER);var at=target(h,p);h.getLevel().setBlockAndUpdate(at,Blocks.DIAMOND_ORE.defaultBlockState());PlayerPlacedBlocks.get(h.getLevel()).unmark(at);
         p.getMainHandItem().getOrCreateTag().putString("copiedSkill",ArtifactKind.WORLDLOOM.id);
-        h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.WORLDBREAKER),"copied harvest requires no building material");drain(p);h.assertTrue(h.getLevel().getBlockState(at).isAir(),"copied secondary harvests exposed ore");finish(h,p);
+        h.assertTrue(!ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.WORLDBREAKER)&&!WorkQueue.busy(p),"copied causeway requires offhand building material");h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.DIAMOND_ORE)&&!ArtifactState.of(p,ArtifactKind.WORLDBREAKER).contains("alternateReady"),"missing material never mines ore or spends a cooldown");finish(h,p);
     }
 }
