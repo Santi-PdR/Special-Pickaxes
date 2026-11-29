@@ -30,7 +30,7 @@ final class ParadoxReversalClientValidation {
             ArtifactState.of(p,ArtifactKind.CRUCIBLE).remove("alternateReady");ArtifactState.of(p,ArtifactKind.CRUCIBLE).remove("inputTick");
             var shooter=EntityType.SKELETON.create(level);shooter.setNoAi(true);shooter.setPersistenceRequired();shooter.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.NETHERITE_HELMET));shooter.setPos(18.5,118,14.5);
             if(!level.addFreshEntity(shooter))throw new IllegalStateException("Paradox client native shooter did not join");
-            data.putUUID("paradoxClientShooter",shooter.getUUID());data.putLong("paradoxClientStart",now);return false;
+            data.putUUID("paradoxClientShooter",shooter.getUUID());data.putFloat("paradoxClientShooterHealth",shooter.getHealth());data.putLong("paradoxClientStart",now);return false;
         }
         long age=now-data.getLong("paradoxClientStart");
         if(age>240)throw new IllegalStateException("Real Paradox keyboard reversal timed out");
@@ -50,10 +50,14 @@ final class ParadoxReversalClientValidation {
         }
         var shots=level.getEntitiesOfClass(Arrow.class,p.getBoundingBox().inflate(32),shot->shot.getPersistentData().getBoolean("paradoxClientShot"));
         long reversed=shots.stream().filter(shot->shot.getOwner()==p&&shot.getDeltaMovement().dot(shooter.getEyePosition().subtract(shot.position()))>0).count();
-        if(reversed<1||WorkQueue.busy(p)||DomainFields.active(p)||!level.getBlockState(new BlockPos(12,119,12)).is(Blocks.TERRACOTTA)
+        if(reversed>0)data.putBoolean("paradoxClientReturnObserved",true);
+        if(WorkQueue.busy(p)||DomainFields.active(p)||!level.getBlockState(new BlockPos(12,119,12)).is(Blocks.TERRACOTTA)
                 ||p.getMainHandItem().getDestroySpeed(Blocks.STONE.defaultBlockState())<72)
             throw new IllegalStateException("Real X-key reversal failed native return/no-mining/no-speed-lock invariants: reversed="+reversed);
-        p.sendSystemMessage(Component.literal("PARADOX_REVERSAL_OK returned="+reversed+" native=true terrain=intact miningSpeed="+p.getMainHandItem().getDestroySpeed(Blocks.STONE.defaultBlockState())));
+        // Do not certify setters alone: let ordinary projectile physics hit the original shooter.
+        var victim=(net.minecraft.world.entity.LivingEntity)shooter;
+        if(victim.getHealth()>=data.getFloat("paradoxClientShooterHealth")||victim.getLastHurtByMob()!=p)return false;
+        p.sendSystemMessage(Component.literal("PARADOX_REVERSAL_OK returnObserved="+data.getBoolean("paradoxClientReturnObserved")+" nativeHit=true enemyHealth="+victim.getHealth()+" terrain=intact miningSpeed="+p.getMainHandItem().getDestroySpeed(Blocks.STONE.defaultBlockState())));
         shots.forEach(net.minecraft.world.entity.Entity::discard);shooter.discard();data.putBoolean("paradoxClientVerified",true);p.gameMode.changeGameModeForPlayer(GameType.CREATIVE);return true;
     }
 }
