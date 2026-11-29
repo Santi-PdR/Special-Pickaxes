@@ -325,8 +325,8 @@ public final class ConnectedExcavationGameTests {
         Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> replace=e->{if(e.player==p&&e.target.equals(at)){calls[0]++;h.getLevel().setBlock(at,TestOres.HIGHER_TIER_ORE.defaultBlockState(),2);}};
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,replace);
         try{
-            h.assertTrue(!ArtifactActions.useAlternate(p,tool,ArtifactKind.EVENTIDE)&&calls[0]==1,"replacement above tool tier rejects alternate activation");
-            h.assertTrue(!WorkQueue.busy(p)&&tool.getDamageValue()==0&&ArtifactState.of(p,ArtifactKind.EVENTIDE).getLong("alternateReady")==0,"no alternate job, charge or cooldown after replacement");
+            h.assertTrue(!ArtifactActions.use(p,tool,ArtifactKind.EVENTIDE,false)&&calls[0]==1,"replacement above tool tier rejects primary activation");
+            h.assertTrue(!WorkQueue.busy(p)&&tool.getDamageValue()==0&&ArtifactState.of(p,ArtifactKind.EVENTIDE).getLong("ready")==0,"no primary job, charge or cooldown after replacement");
             h.assertTrue(h.getLevel().getBlockState(at).is(TestOres.HIGHER_TIER_ORE),"external ore replacement remains intact");finish(h,p);
         }finally{MinecraftForge.EVENT_BUS.unregister(replace);WorkQueue.cancel(p);MiningObservations.forget(p);}
     }
@@ -352,8 +352,8 @@ public final class ConnectedExcavationGameTests {
         Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> flood=e->{if(e.player==p&&e.target.equals(at)){calls[0]++;h.getLevel().setBlock(at,wet,2);}};
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,flood);
         try{
-            h.assertTrue(!ArtifactActions.useAlternate(p,tool,ArtifactKind.EVENTIDE)&&calls[0]==1,"permission that waterlogs target rejects alternate");
-            h.assertTrue(!WorkQueue.busy(p)&&tool.getDamageValue()==0&&ArtifactState.of(p,ArtifactKind.EVENTIDE).getLong("alternateReady")==0,"late water spends no charge or cooldown");
+            h.assertTrue(!ArtifactActions.use(p,tool,ArtifactKind.EVENTIDE,false)&&calls[0]==1,"permission that waterlogs target rejects primary");
+            h.assertTrue(!WorkQueue.busy(p)&&tool.getDamageValue()==0&&ArtifactState.of(p,ArtifactKind.EVENTIDE).getLong("ready")==0,"late water spends no charge or cooldown");
             h.assertTrue(h.getLevel().getBlockState(at)==wet&&!h.getLevel().getFluidState(at).isEmpty(),"external waterlogging stays intact");finish(h,p);
         }finally{MinecraftForge.EVENT_BUS.unregister(flood);WorkQueue.cancel(p);MiningObservations.forget(p);}
     }

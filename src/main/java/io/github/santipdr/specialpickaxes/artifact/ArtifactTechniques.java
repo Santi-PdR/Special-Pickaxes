@@ -167,6 +167,7 @@ public final class ArtifactTechniques {
         if(kind==ArtifactKind.CRUCIBLE)return ParadoxReversal.start(player,tool);
         if(kind==ArtifactKind.AXIOM)return AxiomVoidstride.start(player,tool);
         if(kind==ArtifactKind.HELLSPEC)return HellspecForge.start(player,tool);
+        if(kind==ArtifactKind.EVENTIDE)return EventideVeil.start(player,tool);
         if(SignatureExcavation.handles(kind))return SignatureExcavation.start(player,tool,kind,true);
         if(kind==ArtifactKind.INTERREGNUM||kind==ArtifactKind.CRUCIBLE||ConnectedExcavation.handles(kind)&&kind!=ArtifactKind.ICARUS)
             return ConnectedExcavation.start(player,tool,kind,true);

@@ -65,11 +65,15 @@ class OverhaulContracts(unittest.TestCase):
         publication = workflow.split('- name: Publish downloadable test build', 1)[1].split('env:', 1)[0]
         self.assertIn("vars.ALLOW_PUBLIC_ASSET_REDISTRIBUTION == 'true'", publication)
 
-    def test_expanded_eventide_instruction_keeps_both_rebindable_controls(self):
+    def test_eventide_veil_keeps_rebindable_activation_without_obsolete_pause_control(self):
         for locale in ('en_us', 'es_es'):
             texts = json.loads((ASSETS / 'lang' / (locale + '.json')).read_text())
             text = texts['alternate.detail.specialpickaxes.eventide']
-            self.assertIn('%1$s', text)
+            self.assertIn('%3$s', text)
+            self.assertNotIn('%1$s', text)
+            self.assertIn('20', text)
+            self.assertIn('32', text)
+            self.assertIn('No invulnerability' if locale=='en_us' else 'Sin invulnerabilidad',text)
             self.assertNotIn('5480', text)
             self.assertNotIn('anillo', text.lower())
 

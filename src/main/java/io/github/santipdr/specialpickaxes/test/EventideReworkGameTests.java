@@ -30,7 +30,7 @@ public final class EventideReworkGameTests {
             case 2->p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND_PICKAXE));default->p.gameMode.changeGameModeForPlayer(GameType.SPECTATOR);
         }};
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,AbilityUseEvent.class,change);
-        try{h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.EVENTIDE)&&!WorkQueue.busy(p)&&!ArtifactState.of(p,ArtifactKind.EVENTIDE).contains("alternateReady")&&tool.getDamageValue()==0,"changed actor/tool/provenance rejects horizon without spending cooldown or durability");}
+        try{h.assertTrue(!EventideRupture.start(p,tool,EventideRupture.Form.HORIZON)&&!WorkQueue.busy(p)&&!ArtifactState.of(p,ArtifactKind.EVENTIDE).contains("alternateReady")&&tool.getDamageValue()==0,"changed actor/tool/provenance rejects horizon without spending cooldown or durability");}
         finally{MinecraftForge.EVENT_BUS.unregister(change);PlayerPlacedBlocks.get(h.getLevel()).unmark(at);finish(h,p);}
     }
     static void destructiveEclipse(GameTestHelper h){
@@ -52,12 +52,12 @@ public final class EventideReworkGameTests {
         var p=player(h,ArtifactKind.EVENTIDE);var at=target(h,p);var denied=at.east(16);h.getLevel().setBlockAndUpdate(denied,Blocks.STONE.defaultBlockState());
         var drop=new ItemEntity(h.getLevel(),denied.getX(),denied.getY(),denied.getZ(),new ItemStack(Items.DIAMOND));drop.setDeltaMovement(Vec3.ZERO);var tag=new net.minecraft.nbt.CompoundTag();drop.saveWithoutId(tag);tag.putUUID("Owner",java.util.UUID.randomUUID());drop.load(tag);h.getLevel().addFreshEntity(drop);
         Consumer<AbilityUseEvent> veto=e->{if(e.player==p&&e.target.equals(denied))e.setCanceled(true);};MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL,false,AbilityUseEvent.class,veto);
-        try{h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.EVENTIDE)&&drop.getDeltaMovement().equals(Vec3.ZERO),"horizon does not move reserved items");drain(p);h.assertTrue(h.getLevel().getBlockState(denied).is(Blocks.STONE),"execution-time claim veto protects ring cells");}
+        try{h.assertTrue(EventideRupture.start(p,p.getMainHandItem(),EventideRupture.Form.HORIZON)&&drop.getDeltaMovement().equals(Vec3.ZERO),"horizon does not move reserved items");drain(p);h.assertTrue(h.getLevel().getBlockState(denied).is(Blocks.STONE),"execution-time claim veto protects ring cells");}
         finally{MinecraftForge.EVENT_BUS.unregister(veto);drop.discard();finish(h,p);}
     }
-    @GameTest(template="empty",batch="reform_605_07") public static void secondSecondaryCancelsHorizonBeforeItExcavates(GameTestHelper h){
-        var p=player(h,ArtifactKind.EVENTIDE);var at=target(h,p);h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.EVENTIDE)&&WorkQueue.busy(p),"horizon starts");
-        h.assertTrue(RelicControl.execute(p,ArtifactKind.EVENTIDE,RelicControl.Action.ALT_SKILL)&&!WorkQueue.busy(p),"semantic alternate cancels");finish(h,p);
+    @GameTest(template="empty",batch="reform_605_07") public static void secondSecondaryCannotBypassInstantVeilCooldown(GameTestHelper h){
+        var p=player(h,ArtifactKind.EVENTIDE);var at=target(h,p);h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.EVENTIDE)&&!WorkQueue.busy(p)&&EventideVeil.active(p),"instant veil starts without excavation");
+        h.assertTrue(!RelicControl.execute(p,ArtifactKind.EVENTIDE,RelicControl.Action.ALT_SKILL)&&!WorkQueue.busy(p),"semantic alternate respects cooldown; no mining job to cancel");finish(h,p);
     }
     @GameTest(template="empty",batch="reform_605_01") public static void selectedCrescentAndCopiedCrescentCutVertically(GameTestHelper h){
         for(var kind:new ArtifactKind[]{ArtifactKind.EVENTIDE,ArtifactKind.WORLDBREAKER}){

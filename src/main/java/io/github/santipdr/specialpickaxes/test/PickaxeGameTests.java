@@ -1344,8 +1344,8 @@ public final class PickaxeGameTests {
                     "the outer entry point rejects recursion even before the initial caster permission finishes");}
         };
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,recurse);
-        try{h.assertTrue(ArtifactActions.useAlternate(wearer,wearer.getMainHandItem(),ArtifactKind.EVENTIDE)&&calls[0]>=1&&drop.getDeltaMovement().equals(Vec3.ZERO)&&WorkQueue.busy(wearer),
-                "the real control path recovers its invalid cooldown and queues one destructive horizon, not a pull");}
+        try{h.assertTrue(ArtifactActions.useAlternate(wearer,wearer.getMainHandItem(),ArtifactKind.EVENTIDE)&&calls[0]>=1&&drop.getDeltaMovement().equals(Vec3.ZERO)&&!WorkQueue.busy(wearer)&&EventideVeil.active(wearer),
+                "the real control path recovers its invalid cooldown and grants one veil, no horizon or pull");}
         finally{MinecraftForge.EVENT_BUS.unregister(recurse);}
         h.assertTrue(!ArtifactActions.useAlternate(wearer,wearer.getMainHandItem(),ArtifactKind.EVENTIDE),"the committed ordinary cooldown remains effective");finish(h,wearer);
     }
