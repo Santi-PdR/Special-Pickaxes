@@ -144,6 +144,8 @@ try:
    capture_screen(str(out/'solar-renewal.png'),'alternate')
   if '[CHAT]' in line and 'WORLDLOOM_CAUSEWAY_READY' in line:
    capture_screen(str(out/'worldloom-causeway.png'),'alternate')
+  if '[CHAT]' in line and 'PARADOX_REVERSAL_READY' in line:
+   capture_screen(str(out/'paradox-reversal.png'),'alternate')
   if '[CHAT]' in line and 'CURIO_KEY_READY' in line:
    capture_screen(str(out/'curios-key-before.png'))
    press_screen('curio')
@@ -229,3 +231,5 @@ if not any('FAULTSONG_QUAKE_OK ' in s for s in captured):raise SystemExit('Missi
 if not any('SOLAR_RENEWAL_OK ' in s for s in captured):raise SystemExit('Missing real survival keyboard/network solar rescue validation')
 
 if not any('WORLDLOOM_CAUSEWAY_OK ' in s for s in captured):raise SystemExit('Missing real survival keyboard/network paid causeway validation')
+
+if not any('PARADOX_REVERSAL_OK ' in s for s in captured):raise SystemExit('Missing real survival keyboard/network native projectile reversal')

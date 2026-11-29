@@ -96,6 +96,7 @@ public final class ClientValidation {
                 if(!FaultsongClientValidation.tick(p))return;
                 if(!SolarRenewalClientValidation.tick(p))return;
                 if(!WorldloomCausewayClientValidation.tick(p))return;
+                if(!ParadoxReversalClientValidation.tick(p))return;
                 if(!EquippedClientValidation.tick(p))return;
                 if(!PouchClientValidation.tick(p))return;
                 if(!data.getBoolean("controlFixtureReady")){

@@ -41,13 +41,13 @@ public final class ParadoxReworkGameTests {
         try{h.assertTrue(WorkQueue.togglePause(p),"detonation starts");drain(p);h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.GRANITE)&&h.getLevel().getBlockState(b).is(Blocks.STONE),"exact snapshot changes and placed provenance veto release");}
         finally{PlayerPlacedBlocks.get(h.getLevel()).unmark(b);finish(h,p);}
     }
-    @GameTest(template="empty",batch="reform_606_03") public static void worldbreakerCopiesParadoxSelectionOrderAndDestructiveSecondary(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_606_03") public static void worldbreakerKeepsParadoxCopyModeAndNonMiningReversal(GameTestHelper h){
         var p=player(h,ArtifactKind.WORLDBREAKER);var at=target(h,p);var b=at.east();h.getLevel().setBlockAndUpdate(b,Blocks.STONE.defaultBlockState());
         var tag=p.getMainHandItem().getOrCreateTag();tag.putString("copiedSkill",ArtifactKind.CRUCIBLE.id);tag.putInt("copiedMode",8);
         select(h,p,at,b,ArtifactKind.WORLDBREAKER);ArtifactInteraction.display(p,p.getMainHandItem(),ArtifactKind.WORLDBREAKER);
         h.assertTrue(tag.getInt("copiedMode")==8&&tag.getString("artifactModeName").equals("calcite"),"selected copy order is not replaced by source's unrelated saved mode");
         WorkQueue.togglePause(p);drain(p);h.assertTrue(h.getLevel().getBlockState(at).isAir(),"copied fracture excavates");ArtifactInteraction.clear(p);
-        h.getLevel().setBlockAndUpdate(at,Blocks.STONE.defaultBlockState());h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.WORLDBREAKER),"copied lattice starts");drain(p);h.assertTrue(h.getLevel().getBlockState(at).isAir(),"copied lattice excavates, never converts");finish(h,p);
+        h.getLevel().setBlockAndUpdate(at,Blocks.STONE.defaultBlockState());h.assertTrue(ArtifactActions.useAlternate(p,p.getMainHandItem(),ArtifactKind.WORLDBREAKER),"copied causal reversal starts");drain(p);h.assertTrue(!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"copied reversal never mines or converts terrain");finish(h,p);
     }
     @GameTest(template="empty",batch="reform_606_04") public static void causalLatticePreservesGapsPlacedOreAndClaimedCells(GameTestHelper h){
         var p=player(h,ArtifactKind.CRUCIBLE);var at=target(h,p);var included=at.offset(1,1,0);var gap=at.east();var placed=at.offset(-1,1,0);var denied=at.offset(1,-1,0);

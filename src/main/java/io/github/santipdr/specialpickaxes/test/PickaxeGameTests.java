@@ -165,11 +165,12 @@ public final class PickaxeGameTests {
         ArtifactState.of(wearer,kind).putLong("alternateReady",Long.MAX_VALUE);
         h.assertTrue(ArtifactSkills.use(wearer,wearer.getMainHandItem(),kind),"the mining-only technique has a valid block fixture");
         h.assertTrue(mob.getHealth()==health&&mob.getDeltaMovement().equals(motion)&&mob.getActiveEffects().isEmpty()&&!mob.isOnFire(),"secondary never damages, moves, brands or burns creatures");
-        h.assertTrue(arrow.isAlive()&&arrow.getDeltaMovement().equals(arrowMotion)&&!DomainFields.active(wearer),"secondary never intercepts projectiles or creates a combat field");
+        if(kind==ArtifactKind.CRUCIBLE)h.assertTrue(arrow.isAlive()&&arrow.getOwner()==wearer&&!arrow.getDeltaMovement().equals(arrowMotion)&&!DomainFields.active(wearer),"causal reversal changes the same incoming projectile, never creates a persistent field");
+        else h.assertTrue(arrow.isAlive()&&arrow.getDeltaMovement().equals(arrowMotion)&&!DomainFields.active(wearer),"secondary never intercepts projectiles or creates a combat field");
         if(kind==ArtifactKind.AXIOM)h.assertTrue(level.getBlockState(at).is(Blocks.DIAMOND_ORE),"exposure preserves the ore core");
         h.assertTrue(!ArtifactSkills.use(wearer,wearer.getMainHandItem(),kind),"ordinary cooldown still blocks a replay");
         drain(wearer);
-        if(kind==ArtifactKind.CRUCIBLE)h.assertTrue(level.getBlockState(at).isAir(),"causal lattice harvests its natural target instead of producing a selected material");
+        if(kind==ArtifactKind.CRUCIBLE)h.assertTrue(!WorkQueue.busy(wearer)&&level.getBlockState(at).is(Blocks.STONE),"causal reversal never mines or transmutes terrain");
         if(kind==ArtifactKind.INTERREGNUM||kind==ArtifactKind.CHOIR||kind==ArtifactKind.HELLSPEC)
             h.assertTrue(level.getBlockState(at).isAir(),"queued alternate really harvests the aimed geology");
         if(kind==ArtifactKind.AXIOM)h.assertTrue(level.getBlockState(at).isAir()&&level.getBlockState(at.above()).isAir()&&level.getBlockState(at.above(4)).is(Blocks.STONE),"connected Void excavation harvests its front but does not jump the air gap to a remote block");
@@ -2867,7 +2868,7 @@ public final class PickaxeGameTests {
         ArtifactPassives.onCuriosUnequip(wearer,ArtifactKind.PALIMPSEST);
         h.assertTrue(!wearer.hasEffect(mending),"the effect lease is removed once its last pick source is unequipped");finish(h,wearer);
     }
-    @GameTest(template="empty",batch="rework_each_41") public static void crucibleSampleDoesNotCreateProjectileWard(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.CRUCIBLE);}
+    @GameTest(template="empty",batch="rework_each_41") public static void crucibleReversesProjectileWithoutPersistentWardOrMining(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.CRUCIBLE);}
     @GameTest(template="empty",batch="rework_each_80") public static void starfallPredictionScansAreStaggeredAcrossPlayers(GameTestHelper h){
         for(int entityId=0;entityId<12;entityId++){
             int scans=0;
