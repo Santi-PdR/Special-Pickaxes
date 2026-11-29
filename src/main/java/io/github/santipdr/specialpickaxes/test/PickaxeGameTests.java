@@ -174,7 +174,7 @@ public final class PickaxeGameTests {
             h.assertTrue(level.getBlockState(at).isAir(),"queued alternate really harvests the aimed geology");
         if(kind==ArtifactKind.AXIOM)h.assertTrue(level.getBlockState(at).isAir()&&level.getBlockState(at.above()).isAir()&&level.getBlockState(at.above(4)).is(Blocks.STONE),"connected Void excavation harvests its front but does not jump the air gap to a remote block");
         if(kind==ArtifactKind.WORLDLOOM)h.assertTrue(level.getBlockState(at).isAir(),"exposed ore harvested without construction");
-        if(kind==ArtifactKind.PALIMPSEST)h.assertTrue(level.getBlockState(at).isAir(),"solar nova harvests its natural target without harming creatures");
+        if(kind==ArtifactKind.PALIMPSEST)h.assertTrue(!WorkQueue.busy(wearer)&&level.getBlockState(at).is(Blocks.STONE)&&wearer.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),"solar renewal protects the wearer without excavation or harming creatures");
         WorkQueue.cancel(wearer);mob.discard();arrow.discard();finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_194") public static void hellspecChimneyIsNotAMagmaAttack(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.HELLSPEC);}
@@ -1396,7 +1396,7 @@ public final class PickaxeGameTests {
                 "the actual primary control path recovers a malformed future deadline");
         h.assertTrue(state.getLong("ready")==ArtifactState.now(wearer)+ArtifactConfig.COOLDOWN.get(),"successful activation records the ordinary configured deadline");finish(h,wearer);
     }
-    @GameTest(template="empty",batch="rework_each_151") public static void dawnNovaLeavesCreaturesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
+    @GameTest(template="empty",batch="rework_each_151") public static void dawnRenewalLeavesCreaturesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
     @GameTest(template="empty",batch="rework_each_152") public static void axiomExposureLeavesProjectilesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.AXIOM);}
     @GameTest(template="empty",batch="rework_each_153") public static void choirQuakeRecoversCooldownWithoutMining(GameTestHelper h){
         var p=player(h,ArtifactKind.CHOIR);var at=target(h);var tool=p.getMainHandItem();
@@ -1404,7 +1404,7 @@ public final class PickaxeGameTests {
         h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.CHOIR)&&!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"quake recovers malformed deadline but never becomes excavation");
         h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.CHOIR),"normal quake cooldown prevents immediate replay");finish(h,p);
     }
-    @GameTest(template="empty",batch="rework_each_154") public static void dawnNovaRecoversItsCooldown(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
+    @GameTest(template="empty",batch="rework_each_154") public static void dawnRenewalRecoversItsCooldown(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
     @GameTest(template="empty",batch="rework_each_155") public static void alternateRejectsDetachedToolsAndMismatchedKinds(GameTestHelper h){
         var wearer=player(h,ArtifactKind.PALIMPSEST);var tool=wearer.getMainHandItem();
         h.assertTrue(!ArtifactSkills.use(wearer,tool.copy(),ArtifactKind.PALIMPSEST),"a detached copy cannot activate the held skill");
@@ -1708,21 +1708,21 @@ public final class PickaxeGameTests {
         h.getLevel().setBlockAndUpdate(at,Blocks.STONE.defaultBlockState());PlayerPlacedBlocks.get(h.getLevel()).unmark(at);
         p.lookAt(EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(at));return at;
     }
-    @GameTest(template="empty",batch="reform_603_01") public static void dawnSecondaryExecutesNovaInsteadOfPublishingOreLocations(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_603_01") public static void dawnSecondaryRestoresInsteadOfMiningOrPublishingOreLocations(GameTestHelper h){
         var p=player(h,ArtifactKind.PALIMPSEST);var at=solarTarget(h,p);var tool=p.getMainHandItem();
-        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&WorkQueue.busy(p),"secondary starts destructive nova");
+        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&!WorkQueue.busy(p)&&p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),"secondary restores instead of starting another excavation");
         h.assertTrue(!tool.hasTag()||!tool.getTag().contains("surveyGuidePos"),"no ore guidance is published");drain(p);
-        h.assertTrue(h.getLevel().getBlockState(at).isAir(),"nova excavates natural target");finish(h,p);
+        h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.STONE),"renewal leaves aimed natural target intact");finish(h,p);
     }
-    @GameTest(template="empty",batch="reform_603_02") public static void dawnNovaCancelsThroughTheSemanticAlternateControl(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_603_02") public static void dawnRenewalCooldownBlocksSemanticAlternateReplay(GameTestHelper h){
         var p=player(h,ArtifactKind.PALIMPSEST);var at=solarTarget(h,p);
-        h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.PALIMPSEST),"nova starts");
-        h.assertTrue(RelicControl.execute(p,ArtifactKind.PALIMPSEST,RelicControl.Action.ALT_SKILL)&&!WorkQueue.busy(p),"second alternate cancels work");
-        h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.STONE),"cancelled queue does not change terrain");finish(h,p);
+        h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.PALIMPSEST),"solar renewal starts");
+        h.assertTrue(!RelicControl.execute(p,ArtifactKind.PALIMPSEST,RelicControl.Action.ALT_SKILL)&&!WorkQueue.busy(p),"instant renewal has no mining job and cooldown blocks replay");
+        h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.STONE),"instant restoration never changes terrain");finish(h,p);
     }
-    @GameTest(template="empty",batch="reform_603_03") public static void dawnNovaRevalidatesClaimsDuringExcavation(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_603_03") public static void legacySolarNovaRevalidatesClaimsDuringExcavation(GameTestHelper h){
         var p=player(h,ArtifactKind.PALIMPSEST);var at=solarTarget(h,p);
-        h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.PALIMPSEST),"initial target permitted");
+        h.assertTrue(SolarRupture.start(p,p.getMainHandItem(),SolarRupture.Form.NOVA),"legacy solar primitive initially permitted");
         Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> veto=e->{if(e.player==p&&e.target.equals(at))e.setCanceled(true);};
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,veto);
         try{drain(p);h.assertTrue(h.getLevel().getBlockState(at).is(Blocks.STONE),"claim changes protect cells after activation");}
@@ -1734,17 +1734,17 @@ public final class PickaxeGameTests {
         tag.putString("copiedSkill",ArtifactKind.PALIMPSEST.id);tag.putString("custom","keep");SolarRupture.clearLegacyGuide(tool);
         h.assertTrue(!tag.contains("surveyGuidePos")&&!tag.contains("surveyGuideOre")&&tag.getString("copiedSkill").equals(ArtifactKind.PALIMPSEST.id)&&tag.getString("custom").equals("keep"),"migration only removes retired guidance fields");finish(h,p);
     }
-    @GameTest(template="empty",batch="reform_603_05") public static void tradingDawnCannotTransferItsQueuedNova(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_603_05") public static void tradingDawnDoesNotTransferRenewalToNewHolder(GameTestHelper h){
         var p=player(h,ArtifactKind.PALIMPSEST);var at=solarTarget(h,p);var tool=p.getMainHandItem();var other=player(h,ArtifactKind.PALIMPSEST,"NovaRecipient");
-        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST),"nova starts");p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);other.setItemInHand(InteractionHand.MAIN_HAND,tool);WorkQueue.tick();
-        h.assertTrue(!WorkQueue.busy(p)&&!WorkQueue.busy(other)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"queue cannot follow a traded tool");finish(h,p);
+        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST),"solar renewal starts");p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);other.setItemInHand(InteractionHand.MAIN_HAND,tool);WorkQueue.tick();
+        h.assertTrue(!WorkQueue.busy(p)&&!WorkQueue.busy(other)&&h.getLevel().getBlockState(at).is(Blocks.STONE)&&p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION)&&!other.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),"instant renewal stays with recipient, not a traded tool");finish(h,p);
     }
-    @GameTest(template="empty",batch="reform_603_06") public static void worldbreakerCopiesSolarNovaWithoutHighlightingLoot(GameTestHelper h){
+    @GameTest(template="empty",batch="reform_603_06") public static void worldbreakerCopiesSolarRenewalWithoutMiningOrHighlightingLoot(GameTestHelper h){
         var p=player(h,ArtifactKind.WORLDBREAKER);var at=solarTarget(h,p);var tool=p.getMainHandItem();tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.PALIMPSEST.id);
         h.getLevel().setBlockAndUpdate(at,Blocks.DIAMOND_ORE.defaultBlockState());
-        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER),"copy starts the source nova");drain(p);
+        h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER),"copy starts source solar renewal");drain(p);
         var drops=h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(2),d->d.getItem().is(Items.DIAMOND));
-        h.assertTrue(h.getLevel().getBlockState(at).isAir()&&!drops.isEmpty()&&drops.stream().noneMatch(ItemEntity::isCurrentlyGlowing),"copied nova leaves native ore loot unhighlighted");finish(h,p);
+        h.assertTrue(!WorkQueue.busy(p)&&h.getLevel().getBlockState(at).is(Blocks.DIAMOND_ORE)&&drops.isEmpty()&&p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),"copied renewal grants protection, never mines or emits ore loot");finish(h,p);
     }
     @GameTest(template="empty",batch="reform_603_07") public static void solarActivationCannotReenterFromAClaimCallback(GameTestHelper h){
         var p=player(h,ArtifactKind.PALIMPSEST);solarTarget(h,p);int[] calls={0};

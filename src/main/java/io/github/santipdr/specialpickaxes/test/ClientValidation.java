@@ -94,6 +94,7 @@ public final class ClientValidation {
                     verifyFlight(p);return;
                 }
                 if(!FaultsongClientValidation.tick(p))return;
+                if(!SolarRenewalClientValidation.tick(p))return;
                 if(!EquippedClientValidation.tick(p))return;
                 if(!PouchClientValidation.tick(p))return;
                 if(!data.getBoolean("controlFixtureReady")){

@@ -140,6 +140,8 @@ try:
    press_screen('third')
   if '[CHAT]' in line and 'FAULTSONG_QUAKE_READY' in line:
    capture_screen(str(out/'faultsong-quake.png'),'alternate')
+  if '[CHAT]' in line and 'SOLAR_RENEWAL_READY' in line:
+   capture_screen(str(out/'solar-renewal.png'),'alternate')
   if '[CHAT]' in line and 'CURIO_KEY_READY' in line:
    capture_screen(str(out/'curios-key-before.png'))
    press_screen('curio')
@@ -221,3 +223,5 @@ assert "key_bindings_registered_and_rebound_ok" in text
 if not any('STASIS_BARRIER_OK ' in s for s in captured):raise SystemExit('Missing restored Stasis barrier activation')
 
 if not any('FAULTSONG_QUAKE_OK ' in s for s in captured):raise SystemExit('Missing real keyboard/network Faultsong quake validation')
+
+if not any('SOLAR_RENEWAL_OK ' in s for s in captured):raise SystemExit('Missing real survival keyboard/network solar rescue validation')
