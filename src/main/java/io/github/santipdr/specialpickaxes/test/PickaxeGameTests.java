@@ -158,6 +158,7 @@ public final class PickaxeGameTests {
         var wearer=player(h,kind);var at=target(h);var level=h.getLevel();
         if(kind==ArtifactKind.AXIOM){level.setBlockAndUpdate(at,Blocks.DIAMOND_ORE.defaultBlockState());level.setBlockAndUpdate(at.above(),Blocks.STONE.defaultBlockState());level.setBlockAndUpdate(at.above(4),Blocks.STONE.defaultBlockState());PlayerPlacedBlocks.get(level).unmark(at);PlayerPlacedBlocks.get(level).unmark(at.above(4));}
         if(kind==ArtifactKind.CRUCIBLE)ArtifactState.of(wearer,kind).putInt("mode",8);
+        if(kind==ArtifactKind.HELLSPEC)wearer.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.RAW_IRON,16));
         if(kind==ArtifactKind.WORLDLOOM){level.setBlockAndUpdate(at,Blocks.DIAMOND_ORE.defaultBlockState());PlayerPlacedBlocks.get(level).unmark(at);}
         var mob=EntityType.ZOMBIE.create(level);mob.setNoAi(true);mob.setPos(wearer.position().add(2,5,0));mob.setDeltaMovement(.2,.1,.3);level.addFreshEntity(mob);
         var arrow=new net.minecraft.world.entity.projectile.Arrow(level,mob);arrow.setPos(wearer.position().add(3,1,0));arrow.setDeltaMovement(-1,0,0);level.addFreshEntity(arrow);
@@ -171,14 +172,15 @@ public final class PickaxeGameTests {
         h.assertTrue(!ArtifactSkills.use(wearer,wearer.getMainHandItem(),kind),"ordinary cooldown still blocks a replay");
         drain(wearer);
         if(kind==ArtifactKind.CRUCIBLE)h.assertTrue(!WorkQueue.busy(wearer)&&level.getBlockState(at).is(Blocks.STONE),"causal reversal never mines or transmutes terrain");
-        if(kind==ArtifactKind.INTERREGNUM||kind==ArtifactKind.CHOIR||kind==ArtifactKind.HELLSPEC)
+        if(kind==ArtifactKind.INTERREGNUM||kind==ArtifactKind.CHOIR)
             h.assertTrue(level.getBlockState(at).isAir(),"queued alternate really harvests the aimed geology");
+        if(kind==ArtifactKind.HELLSPEC)h.assertTrue(!WorkQueue.busy(wearer)&&level.getBlockState(at).is(Blocks.STONE)&&wearer.getOffhandItem().is(Items.IRON_INGOT)&&wearer.getOffhandItem().getCount()==16,"forge processes offhand using furnace recipe without excavation or combat");
         if(kind==ArtifactKind.AXIOM)h.assertTrue(level.getBlockState(at).isAir()&&level.getBlockState(at.above()).isAir()&&level.getBlockState(at.above(4)).is(Blocks.STONE),"connected Void excavation harvests its front but does not jump the air gap to a remote block");
         if(kind==ArtifactKind.WORLDLOOM)h.assertTrue(level.getBlockState(at).isAir(),"exposed ore harvested without construction");
         if(kind==ArtifactKind.PALIMPSEST)h.assertTrue(!WorkQueue.busy(wearer)&&level.getBlockState(at).is(Blocks.STONE)&&wearer.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION),"solar renewal protects the wearer without excavation or harming creatures");
         WorkQueue.cancel(wearer);mob.discard();arrow.discard();finish(h,wearer);
     }
-    @GameTest(template="empty",batch="rework_each_194") public static void hellspecChimneyIsNotAMagmaAttack(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.HELLSPEC);}
+    @GameTest(template="empty",batch="rework_each_194") public static void hellspecForgeIsNotAMagmaAttack(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.HELLSPEC);}
     @GameTest(template="empty",batch="rework_each_195") public static void pickaxesHaveFourBaseMeleeDamageWithoutLosingMiningTier(GameTestHelper h){
         for(var kind:ArtifactKind.playableValues()){
             var wearer=player(h,kind);h.assertTrue(Math.abs(1D+wearer.getMainHandItem().getAttributeModifiers(EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).stream().mapToDouble(modifier->modifier.getAmount()).sum()-4D)<.001,"all thirteen picks now deal four base melee damage");wearer.discard();

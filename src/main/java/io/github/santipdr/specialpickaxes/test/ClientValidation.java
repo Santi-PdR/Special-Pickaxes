@@ -98,6 +98,7 @@ public final class ClientValidation {
                 if(!WorldloomCausewayClientValidation.tick(p))return;
                 if(!ParadoxReversalClientValidation.tick(p))return;
                 if(!AxiomVoidstrideClientValidation.tick(p))return;
+                if(!HellspecForgeClientValidation.tick(p))return;
                 if(!EquippedClientValidation.tick(p))return;
                 if(!PouchClientValidation.tick(p))return;
                 if(!data.getBoolean("controlFixtureReady")){
