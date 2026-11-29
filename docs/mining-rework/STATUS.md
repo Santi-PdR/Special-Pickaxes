@@ -1,6 +1,18 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-Fuente de ejecución más reciente: `fe04b3e8bba117f68d7ed05340b577b2aa417731`, CI [46201040063](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46201040063) **SUCCESS**. Compilación/218JUnit y **629 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia descargada en `/tmp/quakeclientok`; no es una nueva publicación ni cierre de reforma.
+Última ejecución completa aprobada: `92d7bb716b5ec02df3d6b15f6d81287a90d1c50d`, CI [46288047806](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46288047806) **SUCCESS**. Compilación/218JUnit y **653 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia `/tmp/hellforgeok`; no nueva publicación ni cierre de reforma. Eventide Velo nocturno implementado posteriormente en `73aebb87ecc1c3235eb825d0a45b643b1dd56dc2`, CI46290202228 todavía pendiente: no atribuirle este éxito.
+
+Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
+- **Alba/Renacer Solar**: curación nativa y protección de portador/equipo, sin radar/minería; CI46208593699/078b2cd SUCCESS633GT, cliente `SOLAR_RENEWAL_OK health=20.0 cleansed=true protected=true terrain=intact`.
+- **Worldloom/Calzada tejida**: construcción pagada de mano secundaria, puentes/escaleras/hasta3ancho, no minería; CI46216566334/d58007b SUCCESS y regresiones en CI46216867506/2b06465 SUCCESS641GT. Cliente `WORLDLOOM_CAUSEWAY_OK placed=9 paid=9 reserve=64 obstacle=intact`.
+- **Paradox/Inversión causal**:32proyectiles entrantes/16bloques, mismas entidades y daño nativo, no transmutación/speedlock; CI46216867506/2b06465 SUCCESS641GT, `PARADOX_REVERSAL_OK returnObserved=true nativeHit=true enemyHealth=19.105455 terrain=intact miningSpeed=128.0`. Impacto físico al emisor, no sólo setter de velocidad.
+- **Axiom/Salto del vacío**:movimiento propio hasta48 con ruta/cuerpo/suelo seco seguro y permisos/eventoForge, no atraviesa muros ni altera terreno; CI46219996545/eaebf7b SUCCESS648GT, `AXIOM_VOIDSTRIDE_OK distance=48.0 stableFloor=true terrain=intact`. Ícaro continúa sin TP.
+- **Hellspec/Forja infernal**:receta nativa de horno en mismo slot offhand1..64, sinXP/combustible ni minería; rechazo intacto de datos especiales/restos/overflow, mantiene outputNBT y eventos nativos. CI46288047806/92d7bb7 SUCCESS653GT, `HELLSPEC_FORGE_OK input=64 output=64 reserve=32 pouch=16 xp=unchanged terrain=intact`.
+- **Eventide/Velo nocturno**:estado personal de20s e invisibilidad/visiónnocturna, pulso32perseguidores24bloques y guard de targetnativo sin scanner por tick; sin dominio mundial/daño/invulnerabilidad/imán. Implementado con tests y clienteX; **pendienteCI**, no aprobado todavía.
+
+Pendientes concretos: secundarias propias de Exodium/Worldbreaker aún equivalentes a excavación; validar Eventide y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
+
+Primer bloque corregido, conservado como evidencia histórica de fe04b3e (CI46201040063 SUCCESS629GT, `/tmp/quakeclientok`):
 
 - **Ícaro:** primaria de alas autoradas restaurada antes de interceptores; prueba distante12frente/8lateral/4arriba. Secundaria asciende físicamente hasta altura de superficie retenida al excavar, con límite temporal/bordes/claims/fluidos/irrompibles conservados. Cliente survival atraviesa53capas continuas, sube61.592921151501486 en total, paso máximo1.3076000118255422;53cobblestone exactos recogidos (0mundo/53inventario), aterriza sin daño. Guard independiente del empuje/cancelación y con vencimiento/consumo al aterrizar; noTP.
 - **Éxtasis/Stasis:** restaurada barrera fija/móvil original autorada. Ambos modos producen `STASIS_BARRIER_OK remaining=1199`, sin cola minera. No se confunde campoactivo con campo invisible: conserva red de frontera visible y efectos previos.
