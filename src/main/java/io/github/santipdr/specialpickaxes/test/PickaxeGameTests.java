@@ -184,28 +184,8 @@ public final class PickaxeGameTests {
         }
         h.assertTrue(SpecialPickaxes.TIER.getUses()==32768&&SpecialPickaxes.TIER.getSpeed()==64F&&SpecialPickaxes.TIER.getLevel()==5,"mining durability, speed and tier remain OP");h.succeed();
     }
-    /** Historical paid-placement utility regression; not dispatched by any public ability. */
-    static boolean legacyPaidBridge(ServerPlayer player){
-        var level=player.serverLevel();var kind=ArtifactKind.WORLDLOOM;var tool=player.getMainHandItem();
-        var steps=new ArrayList<WorkStep>();var forward=player.getDirection();
-        {
-            if(player.getOffhandItem().hasTag()||!(player.getOffhandItem().getItem() instanceof BlockItem block))return false;
-            var material=block.getBlock().defaultBlockState();boolean stairs=BridgeDesign.stairMaterial(material);
-            if(!WorldSafety.inert(material)&&!stairs)return false;
-            int slope=BridgeDesign.slope(player.getXRot(),stairs);
-            if(stairs)material=material.setValue(net.minecraft.world.level.block.StairBlock.FACING,slope>0?forward:forward.getOpposite());
-            var floor=player.blockPosition().below();boolean wide=player.isShiftKeyDown();
-            for(int depth=1;depth<=64;depth++){
-                var row=BridgeDesign.row(floor,forward,depth,slope,wide);boolean clear=true;
-                for(var at:row)if(!level.hasChunkAt(at)||level.isOutsideBuildHeight(at)||!level.getBlockState(at).isAir()
-                        ||(stairs||wide)&&!BridgeDesign.clearance(level,at)){clear=false;break;}
-                if(!clear)break;
-                for(var at:row)steps.add(wide?new WorkStep.BridgePlace(at,material):new WorkStep.Place(at,material,true));
-            }
-
-        }
-        return !steps.isEmpty()&&WorkQueue.start(player,tool,kind,steps);
-    }
+    /** Compatibility name for old regressions; delegates to the live held architecture implementation. */
+    static boolean legacyPaidBridge(ServerPlayer player){return WorldloomCauseway.start(player,player.getMainHandItem());}
     private static BlockPos bridgeFixture(GameTestHelper h,ServerPlayer player){
         player.setPos(player.position().add(0,30,0));player.setXRot(-90);
         for(int y=0;y<=35;y++)h.getLevel().setBlockAndUpdate(player.blockPosition().above(y),Blocks.AIR.defaultBlockState());
@@ -217,14 +197,14 @@ public final class PickaxeGameTests {
         var wearer=player(h,ArtifactKind.WORLDLOOM);var first=bridgeFixture(h,wearer);var level=h.getLevel();
         wearer.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Blocks.COBBLESTONE,3));var reserve=new ItemStack(Blocks.COBBLESTONE,64);wearer.getInventory().setItem(10,reserve);
         h.assertTrue(ArtifactActions.target(wearer).isEmpty(),"fixture looks into a cleared empty sky column");
-        h.assertTrue(legacyPaidBridge(wearer),"a ledge walkway activates without any block aimed at");drain(wearer);
+        h.assertTrue(ArtifactSkills.use(wearer,wearer.getMainHandItem(),ArtifactKind.WORLDLOOM),"a ledge walkway activates without any block aimed at");drain(wearer);
         h.assertTrue(wearer.getOffhandItem().isEmpty()&&reserve.getCount()==64,"exactly the offhand material is paid, never a matching inventory reserve");
         for(int n=0;n<3;n++)h.assertTrue(level.getBlockState(first.relative(wearer.getDirection(),n)).is(Blocks.COBBLESTONE),"paid floor cells are placed in order");
         h.assertTrue(level.getBlockState(first.relative(wearer.getDirection(),3)).isAir()&&!WorkQueue.busy(wearer),"the walkway stops immediately when offhand payment runs out");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_197") public static void worldloomBridgeStopsAtDeniedCellWithoutJumpingIt(GameTestHelper h){
         var wearer=player(h,ArtifactKind.WORLDLOOM);var first=bridgeFixture(h,wearer);var denied=first.relative(wearer.getDirection());wearer.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Blocks.COBBLESTONE,9));
-        h.assertTrue(legacyPaidBridge(wearer),"bridge is scheduled");
+        h.assertTrue(ArtifactSkills.use(wearer,wearer.getMainHandItem(),ArtifactKind.WORLDLOOM),"bridge is scheduled");
         Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> veto=event->{if(event.player==wearer&&event.target.equals(denied))event.setCanceled(true);};
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,veto);
         try{drain(wearer);h.assertTrue(h.getLevel().getBlockState(first).is(Blocks.COBBLESTONE)&&h.getLevel().getBlockState(denied).isAir()&&h.getLevel().getBlockState(denied.relative(wearer.getDirection())).isAir()&&wearer.getOffhandItem().getCount()==8,"a denied cell stops the whole remaining path with no free blocks or later placements");}
@@ -232,12 +212,12 @@ public final class PickaxeGameTests {
     }
     @GameTest(template="empty",batch="rework_each_198") public static void worldloomBridgeDoesNotSkipObstaclesDuringPlanning(GameTestHelper h){
         var wearer=player(h,ArtifactKind.WORLDLOOM);var first=bridgeFixture(h,wearer);var barrier=first.relative(wearer.getDirection());h.getLevel().setBlockAndUpdate(barrier,Blocks.CHEST.defaultBlockState());wearer.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Blocks.COBBLESTONE,9));
-        h.assertTrue(legacyPaidBridge(wearer),"the one safe cell before the obstacle can be planned");drain(wearer);
+        h.assertTrue(ArtifactSkills.use(wearer,wearer.getMainHandItem(),ArtifactKind.WORLDLOOM),"the one safe cell before the obstacle can be planned");drain(wearer);
         h.assertTrue(h.getLevel().getBlockState(first).is(Blocks.COBBLESTONE)&&h.getLevel().getBlockState(barrier).is(Blocks.CHEST)&&h.getLevel().getBlockState(barrier.relative(wearer.getDirection())).isAir(),"planning never jumps a container or changes its contents");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_199") public static void worldloomBridgeRejectsNamedMaterialWithoutChargingCooldown(GameTestHelper h){
         var wearer=player(h,ArtifactKind.WORLDLOOM);bridgeFixture(h,wearer);var material=new ItemStack(Blocks.COBBLESTONE,9);material.setHoverName(net.minecraft.network.chat.Component.literal("Keep me"));wearer.setItemInHand(InteractionHand.OFF_HAND,material);
-        h.assertTrue(!legacyPaidBridge(wearer)&&!WorkQueue.busy(wearer)&&!ArtifactState.of(wearer,ArtifactKind.WORLDLOOM).contains("alternateReady")&&material.getCount()==9,"named/NBT material is rejected before queueing or charging an activation");finish(h,wearer);
+        h.assertTrue(!ArtifactSkills.use(wearer,wearer.getMainHandItem(),ArtifactKind.WORLDLOOM)&&!WorkQueue.busy(wearer)&&!ArtifactState.of(wearer,ArtifactKind.WORLDLOOM).contains("alternateReady")&&material.getCount()==9,"named/NBT material is rejected before queueing or charging an activation");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_200") public static void naturalMiningStepRechecksPlacedProvenanceAtExecution(GameTestHelper h){
         var wearer=player(h,ArtifactKind.INTERREGNUM);var at=target(h);var expected=h.getLevel().getBlockState(at);var step=new WorkStep.Mine(at,expected,true);PlayerPlacedBlocks.get(h.getLevel()).mark(at);
@@ -1412,7 +1392,16 @@ public final class PickaxeGameTests {
         h.assertTrue(!ArtifactState.of(wearer,ArtifactKind.PALIMPSEST).contains("alternateReady"),"invalid entry points do not spend a cooldown");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_156") public static void interregnumPrecisionHasNoStasisPulse(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.INTERREGNUM);}
-    @GameTest(template="empty",batch="rework_each_157") public static void worldloomBridgeDoesNotBindCreatures(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.WORLDLOOM);}
+    @GameTest(template="empty",batch="rework_each_157") public static void worldloomCausewayBuildsWithoutBindingCreatures(GameTestHelper h){
+        var p=player(h,ArtifactKind.WORLDLOOM);var first=bridgeFixture(h,p);
+        p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Blocks.COBBLESTONE,3));
+        var mob=EntityType.ZOMBIE.create(h.getLevel());mob.setNoAi(true);mob.setPos(p.position().add(2,0,0));h.getLevel().addFreshEntity(mob);
+        float health=mob.getHealth();var motion=mob.getDeltaMovement();
+        try{h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.WORLDLOOM),"real secondary builds instead of harvesting ore");drain(p);
+            h.assertTrue(mob.getHealth()==health&&mob.getDeltaMovement().equals(motion)&&mob.getActiveEffects().isEmpty(),"construction never damages or binds creature");
+            h.assertTrue(h.getLevel().getBlockState(first).is(Blocks.COBBLESTONE)&&p.getOffhandItem().isEmpty(),"actual paid bridge consumes three offhand blocks");}
+        finally{mob.discard();finish(h,p);}
+    }
     @GameTest(template="empty",batch="rework_each_158") public static void malformedAndFutureMemoriesCannotBecomeRestorationTargets(GameTestHelper h){
         var wearer=player(h,ArtifactKind.CRUCIBLE);var at=target(h);ArtifactState.record(wearer,ArtifactKind.CRUCIBLE,at,Blocks.STONE.defaultBlockState());
         var list=ArtifactState.of(wearer,ArtifactKind.CRUCIBLE).getList("memory",net.minecraft.nbt.Tag.TAG_COMPOUND);var valid=list.getCompound(0);
