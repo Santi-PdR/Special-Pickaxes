@@ -1378,7 +1378,7 @@ public final class PickaxeGameTests {
         h.assertTrue(state.getLong("ready")==ArtifactState.now(wearer)+ArtifactConfig.COOLDOWN.get(),"successful activation records the ordinary configured deadline");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_151") public static void dawnRenewalLeavesCreaturesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.PALIMPSEST);}
-    @GameTest(template="empty",batch="rework_each_152") public static void axiomExposureLeavesProjectilesUntouched(GameTestHelper h){miningOnlyAlternate(h,ArtifactKind.AXIOM);}
+    @GameTest(template="empty",batch="rework_each_152") public static void axiomVoidstrideLeavesProjectilesUntouched(GameTestHelper h){AxiomVoidstrideGameTests.leavesProjectilesUntouched(h);}
     @GameTest(template="empty",batch="rework_each_153") public static void choirQuakeRecoversCooldownWithoutMining(GameTestHelper h){
         var p=player(h,ArtifactKind.CHOIR);var at=target(h);var tool=p.getMainHandItem();
         ArtifactState.of(p,ArtifactKind.CHOIR).putLong("alternateReady",Long.MAX_VALUE);
