@@ -150,6 +150,8 @@ try:
    capture_screen(str(out/'axiom-voidstride.png'),'alternate')
   if '[CHAT]' in line and 'HELLSPEC_FORGE_READY' in line:
    capture_screen(str(out/'hellspec-forge.png'),'alternate')
+  if '[CHAT]' in line and 'WORLDBREAKER_CHALLENGE_READY' in line:
+   capture_screen(str(out/'worldbreaker-challenge.png'),'alternate')
   if '[CHAT]' in line and 'EXODIUM_JUDGMENT_READY' in line:
    capture_screen(str(out/'exodium-judgment.png'),'alternate')
   if '[CHAT]' in line and 'EVENTIDE_VEIL_READY' in line:
@@ -249,3 +251,5 @@ if not any('HELLSPEC_FORGE_OK ' in s for s in captured):raise SystemExit('Missin
 if not any('EVENTIDE_VEIL_OK ' in s for s in captured):raise SystemExit('Missing real survival keyboard/native AI Eventide cloak validation')
 
 if not any('EXODIUM_JUDGMENT_OK ' in s for s in captured):raise SystemExit('Missing real keyboard delayed native stellar judgment')
+
+if not any('WORLDBREAKER_CHALLENGE_OK ' in s for s in captured):raise SystemExit('Missing real keyboard/native Titan aggro challenge')

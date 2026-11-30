@@ -101,6 +101,7 @@ public final class ClientValidation {
                 if(!HellspecForgeClientValidation.tick(p))return;
                 if(!EventideVeilClientValidation.tick(p))return;
                 if(!ExodiumJudgmentClientValidation.tick(p))return;
+                if(!WorldbreakerChallengeClientValidation.tick(p))return;
                 if(!EquippedClientValidation.tick(p))return;
                 if(!PouchClientValidation.tick(p))return;
                 if(!data.getBoolean("controlFixtureReady")){
