@@ -1,5 +1,10 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
+### Auditoría de activaciones parciales, pendiente de CI
+`6340e66` y `3b6ce0e` corrigen reintentos gratuitos tras callbacks nativos en Alba/Faultsong/Paradox: una vez iniciada la restauración, intento de daño autorizado o reescritura de proyectil, interrupciones posteriores cortan los objetivos/efectos restantes sin omitir cooldown. CuatroGT nuevos comprueban movimiento/desarme tras curación, movimiento tras daño y segundo claim tras devolver una flecha. Fuerza/radios/arte/Curios/originales no cambian. CI46440305401/3b6ce0e en curso;674GT esperados, **no aprobados todavía**. Local191Python(1skip),25recursos y escaneo de secretos pasan.
+
+Última integración anterior también aprobada: `47faa0400aa2c64d0c51ef596654ad6ca5ad1e8d` / CI46355634849 SUCCESS670GT y cliente completo; evidencia `/tmp/latest-reform`, incluidas capturas reales de las nuevas secundarias. No atribuir ese éxito a las cuatro regresiones nuevas.
+
 Última ejecución completa aprobada: `369401f3db9282e042a23eb312610f71654c5d66`, CI [46353781295](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46353781295) **SUCCESS**. Compilación/218JUnit, **670GameTests** (270actuales+400históricos), ambos procesos cierran sin errores, servidor empaquetado y cliente real completos. Evidencia `/tmp/shardok`, conteo total670 y logs estrictos revalidados tras descargar.
 
 Cliente confirmó otra vez `EVENTIDE_VEIL_OK nativeTargetAttempts=40 removalAllowsTarget=true damage=none terrain=intact drops=unmoved`, `EXODIUM_JUDGMENT_OK windupObserved=true nativeHealth=138.56 terrain=intact` y `WORLDBREAKER_CHALLENGE_OK nativeTarget=true weakness=true absorption=40 resistance=4 damage=none terrain=intact`. El veto nativo de daño con relojexacto está incluido en270actuales; ningún test retirado para obtener verde.
