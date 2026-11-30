@@ -2,6 +2,27 @@
 
 Fuente integrada probada: `7ac57b865208098355fc88f6121b49aea58029bb`, Forge verification **45493428135 SUCCESS**: 218 JUnit sin fallos/errores/omisiones, 620 GameTests requeridos y cliente real. Las 620 pruebas no son 620 mecánicas. Se publicó ese JAR exacto sólo como prerelease experimental solicitada (45501071537); no se declara resuelto el rendimiento global.
 
+## Correcciones posteriores a dev.1 (no incluidas en esa descarga)
+
+La referencia anterior es histórica. `f551ba5` / CI46346248750 es la última integración completa aprobada:667GT, servidor empaquetado y cliente real. El seguimiento542f8f7 pasa670GT pero falla al cerrar por memoria del mundo de fixtures; no se declara SUCCESS. La separación de procesos/mundos de pruebas de369401f está pendiente. Consulte STATUS para fuente/ejecución y no atribuya sus cambios al JARdev.1.
+
+| Pico | Primaria vigente | Secundaria vigente y diferencia de acción |
+|---|---|---|
+| Alba | Superficie amplia | Renacer Solar: curación/protección nativa del portador y equipo, sin radar ni excavación. |
+| Faultsong | Frente sísmico en abanico | Onda de choque contra hostiles: daño/impulso/ralentización, sin romper terreno. |
+| Eventide | Excavación en abanico estrechado | Velo nocturno:20s, ruptura de persecución y targetnativo; no invulnerabilidad/imán. |
+| Paradox | Cuña causal minera | Devuelve los proyectiles entrantes existentes; no otra cuña ni transmutación. |
+| Stasis/Éxtasis | Barrera fija o campo portátil restaurados | Aguja temporal: línea precisa de hasta13bloques; no una barrera mayor. |
+| Worldloom | Terraza descendente | Calzada/puente/escalera con materiales pagados de mano secundaria; no cosecha/otra excavación. |
+| Ícaro | Alas de excavación autoradas | Ascenso físico hasta superficie con apertura/aterrizaje seguro, sinTP. |
+| Axiom | Núcleo profundo estrecho | Salto seguro por espacio libre/suelo existente; no mina un segundo núcleo. |
+| Exodium | Desmontaje de techo de arriba abajo | Sentencia estelar: un hostil bajo mira, aviso12ticks y golpe nativo; no explosión/terreno. |
+| Hellspec | Corte compacto alto | Forja portátil de la mano secundaria con receta nativa; no erupción minera. |
+| Worldbreaker | Brecha compacta | Desafío del titán: aggro nativo/debilidad/protección personal; copias ejecutan secundariafuente. |
+| Iridium / Strata | Originales protegidos | Originales protegidos; no se cambian silenciosamente para homogeneizar repertorio. |
+
+Esta tabla describe rutas de producción, no certifica que todas las primarias ya resulten suficientementeOP/épicas en juego normal. No se cuentan modos, tests, tooltips o escenas como nuevas habilidades. La guía breve de Stasis se corrigió en095fc46 para no seguir anunciando la antigua primaria lineal.
+
 ## Requisitos funcionales
 
 | Requisito | Implementación / evidencia | Alcance y límite |
