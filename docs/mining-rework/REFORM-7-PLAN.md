@@ -302,3 +302,8 @@ CI46290202228/73aebb8 FAILcliente: compilación y658GT aprobados; ClientTooltipV
 - Secundaria separada de la minería: un hostil bajo mira hasta 48 bloques, aviso descendente de 12 ticks y un golpe nativo de 64; sin explosión ni modificación de terreno.
 - Máximo 32 marcas activas, inspección de entidades acotada, partículas bajo presupuesto global. Cambio de herramienta/copia/dimensión, muerte, distancia, obstáculos y permisos invalidan el golpe.
 - GameTests nuevos: activación real/daño diferido, ausencia de objetivo sin cooldown, cancelación al soltar y veto de claims con reentrada. Aún no acreditados por CI; falta escena cliente y ampliar regresiones.
+
+### Worldbreaker: Desafío del titán (pendiente de Forge/cliente)
+La secundaria propia deja de ser otro corte minero. Provoca hasta32hostiles a32bloques mediante Mob.setTarget nativo (veto/redirección Forge respetados); sólo los que aceptan al portador reciben DebilidadV200ticks. El portador recibe ResistenciaIV/AbsorciónX400ticks (40vida=20corazones), sin curación, daño, congelación, escánerpor tick ni dominio de mundo. Hasta1024candidatos inspeccionados,32seleccionados,48partículas bajo presupuesto compartido. Claims origen/objetivo, reentrada y contexto/posición se revalidan. Copias mantienen secundariafuente. Tests nuevos de dispatchreal, animalintacto, cap40→32, veto de claim/targetnativo y callbackmueveorigen. No declarar aprobado antes deCI.
+
+Seguimiento Eventide: e651f10/46343371205 compila y658GT, pero falla escena nueva al comprobar invariantes. Fixture del drop tenía velocidadaleatoria de ItemEntity pese a noGravity; adbfcc5 pone velocidadcero y añade diagnóstico de cada condición. Hipótesis a verificar, no éxito anunciado.

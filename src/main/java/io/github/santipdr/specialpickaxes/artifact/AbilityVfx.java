@@ -152,6 +152,14 @@ public final class AbilityVfx {
         }return true;
     }
     /** A small falling star/impact, sharing the same global visual budget as all held skills. */
+    public static boolean titanChallenge(ServerPlayer p){
+        if(!p.isAlive()||p.isRemoved()||!BUDGET.tryReserve(p.server.getTickCount(),48))return false;
+        for(int i=0;i<48;i++){
+            double angle=i*Math.PI/8,radius=2+i/16*3;
+            var at=p.position().add(Math.cos(angle)*radius,.3+(i%3)*.45,Math.sin(angle)*radius);
+            p.serverLevel().sendParticles(p,particle(ArtifactKind.WORLDBREAKER,true),false,at.x,at.y,at.z,1,0,.03,0,0);
+        }return true;
+    }
     public static boolean stellarDescent(ServerPlayer p,Vec3 center,boolean impact){
         if(!p.isAlive()||p.isRemoved()||p.position().distanceToSqr(center)>64*64)return false;
         int count=impact?16:4;if(!BUDGET.tryReserve(p.server.getTickCount(),count))return false;
