@@ -29,7 +29,7 @@ public final class ArtifactItem extends PickaxeItem {
     }
     @Override public InteractionResult useOn(UseOnContext context) { return InteractionResult.PASS; }
     @Override public float getDestroySpeed(ItemStack stack,BlockState state) {
-        if(ArtifactInteraction.regional(kind,ArtifactTooltips.mode(stack))&&stack.hasTag()){
+        if(!SignatureExcavation.handles(kind)&&ArtifactInteraction.regional(kind,ArtifactTooltips.mode(stack))&&stack.hasTag()){
             String status=stack.getTag().getString("artifactStatus");
             if(status.equals("selecting")||status.equals("preparing")||status.equals("ready"))return 1F;
         }
