@@ -42,6 +42,15 @@ class EvidenceBundleTests(unittest.TestCase):
         self.assertIn('build/client-smoke/worldloom-quarry-active.jpg', names)
         self.assertIn('build/client-smoke/gallery-clean.jpg', report['omitted_images'])
 
+    def test_new_secondary_capture_outlives_historical_action_review(self):
+        contents = {'build/client.log': b'full native log',
+                    'build/client-smoke/exodium-judgment.jpg': random.Random(20).randbytes(2000),
+                    'build/client-smoke/action-exodium-starfall.jpg': random.Random(21).randbytes(1200)}
+        data, manifest, report = make_bundle(contents, max_bytes=3000)
+        self.assertLessEqual(len(data), 3000)
+        self.assertIn('build/client-smoke/exodium-judgment.jpg', {entry['path'] for entry in manifest})
+        self.assertIn('build/client-smoke/action-exodium-starfall.jpg', report['omitted_images'])
+
     def test_oversize_text_is_rejected_never_truncated(self):
         with self.assertRaises(ValueError):
             make_bundle({'build/client.log': random.Random(4).randbytes(5000)}, max_bytes=1000)

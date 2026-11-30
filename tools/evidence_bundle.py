@@ -19,6 +19,14 @@ ACTION_REVIEW_IMAGES = {'action-'+scene+'.jpg' for scene in (
 PRIORITY_IMAGES |= ACTION_REVIEW_IMAGES
 FOCUS_IMAGES = {'manual-worldloom-quarry.jpg', 'worldloom-quarry-active.jpg'} | ACTION_REVIEW_IMAGES
 
+# New secondaries must remain reviewable before historical mining gallery captures.
+CURRENT_SKILL_IMAGES = {name + '.jpg' for name in (
+    'icarus-flight', 'faultsong-quake', 'solar-renewal', 'worldloom-causeway',
+    'paradox-reversal', 'axiom-voidstride', 'hellspec-forge', 'eventide-veil',
+    'exodium-judgment', 'worldbreaker-challenge')}
+PRIORITY_IMAGES |= CURRENT_SKILL_IMAGES
+FOCUS_IMAGES |= CURRENT_SKILL_IMAGES
+
 
 def make_bundle(contents, max_bytes=MAX_EXPORT_BYTES):
     files = dict(contents)
@@ -41,6 +49,7 @@ def make_bundle(contents, max_bytes=MAX_EXPORT_BYTES):
             raise ValueError('Non-image evidence exceeds export budget; no diagnostic text was truncated')
         candidates = ([name for name in images if pathlib.PurePosixPath(name).name not in PRIORITY_IMAGES]
                       or [name for name in images if pathlib.PurePosixPath(name).name not in FOCUS_IMAGES]
+                      or [name for name in images if pathlib.PurePosixPath(name).name not in CURRENT_SKILL_IMAGES]
                       or images)
         remove = max(candidates, key=lambda name: (len(files[name]), name))
         omitted.append(remove)
