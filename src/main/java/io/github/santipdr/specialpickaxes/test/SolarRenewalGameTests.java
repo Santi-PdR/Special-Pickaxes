@@ -56,4 +56,27 @@ public final class SolarRenewalGameTests {
         finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);MiningObservations.forget(p);}
         h.succeed();
     }
+    @GameTest(template="empty",batch="solar_partial_heal_callback")
+    public static void healCallbackMovingCasterCannotGrantFreeRepeat(GameTestHelper h){
+        var p=SeismicReworkGameTests.player(h,ArtifactKind.PALIMPSEST);var tool=p.getMainHandItem();var origin=p.position();p.setHealth(3);int[] calls={0};
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingHealEvent> move=e->{if(e.getEntity()==p){calls[0]++;h.assertTrue(!SolarRenewal.start(p,tool),"recursive native heal cannot reenter renewal");p.setPos(p.position().add(1,0,0));}};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.LivingHealEvent.class,move);
+        try{
+            h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&calls[0]==1&&p.getHealth()==p.getMaxHealth(),"native heal granted before callback interruption remains paid");
+            h.assertTrue(!p.hasEffect(MobEffects.ABSORPTION)&&!p.hasEffect(MobEffects.REGENERATION)&&!p.hasEffect(MobEffects.FIRE_RESISTANCE),"invalidated context gets no later protection");
+            p.setPos(origin);p.setHealth(3);
+            h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&calls[0]==1&&p.getHealth()==3,"restoring position cannot repeat partial restoration before cooldown");
+        }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);MiningObservations.forget(p);}h.succeed();
+    }
+    @GameTest(template="empty",batch="solar_partial_source_callback")
+    public static void healCallbackDisarmingCasterCannotGrantFreeRepeat(GameTestHelper h){
+        var p=SeismicReworkGameTests.player(h,ArtifactKind.PALIMPSEST);var tool=p.getMainHandItem();p.setHealth(3);
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingHealEvent> disarm=e->{if(e.getEntity()==p)p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.LivingHealEvent.class,disarm);
+        try{
+            h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&p.getHealth()==p.getMaxHealth()&&!p.hasEffect(MobEffects.ABSORPTION),"disarmed partial native heal is paid, later buffs stopped");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tool);p.setHealth(3);
+            h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.PALIMPSEST)&&p.getHealth()==3,"re-equipping original stack cannot replay granted heal");
+        }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(disarm);MiningObservations.forget(p);}h.succeed();
+    }
 }

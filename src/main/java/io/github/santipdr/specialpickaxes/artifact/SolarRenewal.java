@@ -20,14 +20,17 @@ public final class SolarRenewal {
             if(!WorldSafety.allowed(player,ArtifactKind.PALIMPSEST,player.blockPosition())||!context.valid())return false;
             var friends=EntitySelection.nearest(player.serverLevel(),ServerPlayer.class,player.getBoundingBox().inflate(24),
                     other->other!=player&&eligible(context,other),player.position(),32);
-            if(!restore(context,player))return false;
+            // The first native heal is the commit boundary. A later callback may
+            // invalidate the held context after granting health/effects: stop, but
+            // report a paid activation so restoring the source cannot retry for free.
+            if(!restore(context,player))return true;
             for(var friend:friends){
-                if(!context.valid())return false;
+                if(!context.valid())return true;
                 if(!eligible(context,friend))continue;
                 if(!WorldSafety.allowed(player,ArtifactKind.PALIMPSEST,friend.blockPosition())||!context.valid())continue;
-                if(eligible(context,friend)&&!restore(context,friend))return false;
+                if(eligible(context,friend)&&!restore(context,friend))return true;
             }
-            if(!context.valid())return false;
+            if(!context.valid())return true;
             SolarRupture.clearLegacyGuide(tool);
             for(int radius:new int[]{4,12,24})AbilityVfx.solarWave(player,player.blockPosition(),radius,true);
             return true;
