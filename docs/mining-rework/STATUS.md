@@ -1,6 +1,8 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-Última ejecución completa aprobada: `92d7bb716b5ec02df3d6b15f6d81287a90d1c50d`, CI [46288047806](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46288047806) **SUCCESS**. Compilación/218JUnit y **653 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia `/tmp/hellforgeok`; no nueva publicación ni cierre de reforma. Eventide Velo nocturno implementado posteriormente en `73aebb87ecc1c3235eb825d0a45b643b1dd56dc2`, CI46290202228 falló en el checker de tooltip; e651f10/46343371205 pasó compilación y658GT pero falló al comprobar la escena del velo. No atribuirles este éxito.
+Última ejecución completa aprobada: `f551ba576a4c00129f58e88fb126be1940b67064`, CI [46346248750](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46346248750) **SUCCESS**. Compilación/218JUnit y **667 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia `/tmp/titanok`. Cliente confirmó `EVENTIDE_VEIL_OK nativeTargetAttempts=40 removalAllowsTarget=true damage=none terrain=intact drops=unmoved`, `EXODIUM_JUDGMENT_OK windupObserved=true nativeHealth=138.56 terrain=intact` y `WORLDBREAKER_CHALLENGE_OK nativeTarget=true weakness=true absorption=40 resistance=4 damage=none terrain=intact`.
+
+Seguimiento posterior `cb2bce2`/CI46346343529 **FAIL**: al añadir tres regresiones de Exodium, falla únicamente `nativeHurtCancellationPreventsDamageWithoutRetry`. El mensaje original no distingue hits/salud/job, por lo que se amplía diagnóstico antes de modificar la habilidad o rebajar la aserción. Pared durante windup y retag de copia pasan. CI46347318904/fb7de8a (heap del harness) todavía en curso; no atribuirle el éxito anterior. No nueva publicación ni cierre de reforma.
 
 Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Alba/Renacer Solar**: curación nativa y protección de portador/equipo, sin radar/minería; CI46208593699/078b2cd SUCCESS633GT, cliente `SOLAR_RENEWAL_OK health=20.0 cleansed=true protected=true terrain=intact`.
@@ -8,14 +10,14 @@ Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Paradox/Inversión causal**:32proyectiles entrantes/16bloques, mismas entidades y daño nativo, no transmutación/speedlock; CI46216867506/2b06465 SUCCESS641GT, `PARADOX_REVERSAL_OK returnObserved=true nativeHit=true enemyHealth=19.105455 terrain=intact miningSpeed=128.0`. Impacto físico al emisor, no sólo setter de velocidad.
 - **Axiom/Salto del vacío**:movimiento propio hasta48 con ruta/cuerpo/suelo seco seguro y permisos/eventoForge, no atraviesa muros ni altera terreno; CI46219996545/eaebf7b SUCCESS648GT, `AXIOM_VOIDSTRIDE_OK distance=48.0 stableFloor=true terrain=intact`. Ícaro continúa sin TP.
 - **Hellspec/Forja infernal**:receta nativa de horno en mismo slot offhand1..64, sinXP/combustible ni minería; rechazo intacto de datos especiales/restos/overflow, mantiene outputNBT y eventos nativos. CI46288047806/92d7bb7 SUCCESS653GT, `HELLSPEC_FORGE_OK input=64 output=64 reserve=32 pouch=16 xp=unchanged terrain=intact`.
-- **Eventide/Velo nocturno**:estado personal de20s e invisibilidad/visiónnocturna, pulso32perseguidores24bloques y guard de targetnativo sin scanner por tick; sin dominio mundial/daño/invulnerabilidad/imán. Implementado con tests y clienteX; **pendiente de corrección/CI cliente**, no aprobado todavía.
+- **Eventide/Velo nocturno**:estado personal de20s e invisibilidad/visiónnocturna, pulso32perseguidores24bloques y guard de targetnativo sin scanner por tick; sin dominio mundial/daño/invulnerabilidad/imán. Aprobado en CI46346248750 con clienteX y40intentos nativos; al quitar invisibilidad permite target otra vez.
 
-Implementación posterior pendiente de aprobación Forge/cliente:
-- **Exodium/Sentencia estelar**: objetivo hostil bajo mira48, señal12ticks y daño nativo64 sin terreno; cancelación por obstáculo/herramienta/retag, claims y lease de copia. Tests y escenaX añadidos.
-- **Worldbreaker/Desafío del titán**: propia sin copia provoca32hostiles32bloques con target nativo y DebilidadV10s; protección personal ResistenciaIV/AbsorciónX20s. Sin cola/daño/dominio; copias siguen secundariafuente. Tests y escenaX añadidos.
-- **Eventide**: fixture sin imán corregida en adbfcc5 para eliminar velocidadaleatoria inicial del drop; diagnóstico de cada condición añadido. No confirmado resuelto.
+Últimas secundarias implementadas y aprobadas en f551ba5 (regresiones posteriores aún abiertas):
+- **Exodium/Sentencia estelar**: objetivo hostil bajo mira48, señal12ticks y daño nativo64 sin terreno; cancelación por obstáculo/herramienta/retag, claims y lease de copia. Tests y escenaX aprobados en CI46346248750.
+- **Worldbreaker/Desafío del titán**: propia sin copia provoca32hostiles32bloques con target nativo y DebilidadV10s; protección personal ResistenciaIV/AbsorciónX20s. Sin cola/daño/dominio; copias siguen secundariafuente. Tests y escenaX aprobados en CI46346248750.
+- **Eventide**: fixture sin imán corregida en adbfcc5 para eliminar velocidadaleatoria inicial del drop; diagnóstico de cada condición añadido. Corrección confirmada por cliente en CI46346248750.
 
-Pendientes concretos: aprobar Exodium/Worldbreaker/Eventide en Forge y cliente y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
+Pendientes concretos: resolver/diagnosticar la nueva regresión de veto de daño Exodium, validar HEAD completo y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
 
 Primer bloque corregido, conservado como evidencia histórica de fe04b3e (CI46201040063 SUCCESS629GT, `/tmp/quakeclientok`):
 

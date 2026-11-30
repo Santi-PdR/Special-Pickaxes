@@ -47,7 +47,7 @@ public final class ExodiumJudgmentGameTests {
         java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingHurtEvent> deny=e->{if(e.getEntity()==mob){hits[0]++;e.setCanceled(true);}};
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.LivingHurtEvent.class,deny);
         h.assertTrue(ExodiumJudgment.start(p,p.getMainHandItem()),"veto fixture mark starts");
-        h.runAfterDelay(16,()->{try{h.assertTrue(hits[0]==1&&mob.getHealth()==20&&!ExodiumJudgment.active(p),"one native cancellable hurt attempt, no forced damage/retry");}finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);mob.discard();ExodiumJudgment.stop(p);MiningObservations.forget(p);}h.succeed();});
+        h.runAfterDelay(16,()->{try{h.assertTrue(hits[0]==1&&mob.getHealth()==20&&!ExodiumJudgment.active(p),"one native cancellable hurt attempt, no forced damage/retry: hits="+hits[0]+" health="+mob.getHealth()+" active="+ExodiumJudgment.active(p)+" mob="+mob.position()+" caster="+p.position()+" frozenCaster="+DomainFields.frozen(p));}finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);mob.discard();ExodiumJudgment.stop(p);MiningObservations.forget(p);}h.succeed();});
     }
     @GameTest(template="empty",batch="stellar_wall",timeoutTicks=60)
     public static void wallAddedDuringWindupBlocksFinalStrike(GameTestHelper h){
