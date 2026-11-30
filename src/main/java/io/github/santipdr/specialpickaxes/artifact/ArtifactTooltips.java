@@ -98,7 +98,7 @@ public final class ArtifactTooltips {
         int cooldown=stack.hasTag()&&stack.getTag().contains("artifactCooldown")?Math.max(0,stack.getTag().getInt("artifactCooldown")):20;
         return Component.translatable("manual4.cost_detail",Component.keybind("key.specialpickaxes.activate"),cost,
                 String.format(Locale.ROOT,"%.1f",cooldown/20D),Component.keybind("key.specialpickaxes.alt_skill"),cost,
-                String.format(Locale.ROOT,"%.1f",Math.max(100L,(long)cooldown*5)/20D));
+                String.format(Locale.ROOT,"%.1f",AbilityCooldowns.alternateTicks(cooldown)/20D));
     }
     private static void section(List<Component> lines,String heading,Component body){
         lines.add(Component.translatable(heading).withStyle(ChatFormatting.GOLD));

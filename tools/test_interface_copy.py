@@ -8,6 +8,16 @@ LANG = Path('src/main/resources/assets/specialpickaxes/lang')
 
 
 class InterfaceCopyTests(unittest.TestCase):
+    def test_secondary_timing_uses_one_policy_in_execution_sync_relog_and_guide(self):
+        root = Path('src/main/java/io/github/santipdr/specialpickaxes')
+        for name in ('ArtifactActions', 'ArtifactSkills', 'ArtifactItem'):
+            source = (root / 'artifact' / (name + '.java')).read_text()
+            self.assertIn('AbilityCooldowns.alternateTicks()', source)
+            self.assertNotIn('Math.max(40,ArtifactConfig.COOLDOWN.get()*4)', source)
+        self.assertIn('AbilityCooldowns.alternateTicks(cooldown)', (root/'artifact/ArtifactTooltips.java').read_text())
+        server = (root/'SpecialPickaxes.java').read_text()
+        self.assertIn('SignatureExcavation.handles(kind)?AbilityCooldowns.alternateTicks():Math.max(100,ArtifactConfig.COOLDOWN.get()*5)', server)
+
     def texts(self, locale):
         return json.loads((LANG / (locale + '.json')).read_text())
 

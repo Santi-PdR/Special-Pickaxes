@@ -640,10 +640,10 @@ public final class PickaxeGameTests {
     }
     @GameTest(template="empty",batch="rework_each_265") public static void loginPreservesTheLongerOfTwoLegitimateCooldowns(GameTestHelper h){
         var wearer=player(h,ArtifactKind.CHOIR);var state=ArtifactState.of(wearer,ArtifactKind.CHOIR);long now=ArtifactState.now(wearer);var item=wearer.getMainHandItem().getItem();
-        state.putLong("ready",now+10);state.putLong("alternateReady",now+80);
+        state.putLong("ready",now+10);state.putLong("alternateReady",now+40);
         try{SpecialPickaxes.restoreCooldowns(wearer);
-            for(int n=0;n<79;n++)wearer.getCooldowns().tick();h.assertTrue(wearer.getCooldowns().isOnCooldown(item),"last alternate tick is retained");
-            wearer.getCooldowns().tick();h.assertTrue(!wearer.getCooldowns().isOnCooldown(item),"normal eighty-tick interval expires exactly");
+            for(int n=0;n<39;n++)wearer.getCooldowns().tick();h.assertTrue(wearer.getCooldowns().isOnCooldown(item),"last alternate tick is retained");
+            wearer.getCooldowns().tick();h.assertTrue(!wearer.getCooldowns().isOnCooldown(item),"normal forty-tick interval expires exactly");
         }finally{MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(wearer));finish(h,wearer);}
     }
     @GameTest(template="empty",batch="rework_each_266") public static void skippedAttunementParticlesNeverPreventThePassive(GameTestHelper h){

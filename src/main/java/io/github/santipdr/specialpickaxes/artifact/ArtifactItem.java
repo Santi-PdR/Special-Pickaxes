@@ -115,8 +115,8 @@ public final class ArtifactItem extends PickaxeItem {
             tag.putInt("artifactMode",ArtifactState.mode(p,kind));tag.putInt("artifactWork",WorkQueue.remaining(p));
             var abilityState=ArtifactState.of(p,kind);long now=ArtifactState.now(p);
             tag.putInt("hudPrimary",PersistedCooldown.remaining(now,abilityState.getLong("ready"),Math.max(10,ArtifactConfig.COOLDOWN.get())));
-            tag.putInt("hudAlternate",PersistedCooldown.remaining(now,abilityState.getLong("alternateReady"),Math.max(40,ArtifactConfig.COOLDOWN.get()*4)));
-            tag.putInt("hudAlternateMax",Math.max(40,ArtifactConfig.COOLDOWN.get()*4));
+            tag.putInt("hudAlternate",PersistedCooldown.remaining(now,abilityState.getLong("alternateReady"),AbilityCooldowns.alternateTicks()));
+            tag.putInt("hudAlternateMax",AbilityCooldowns.alternateTicks());
             tag.putString("hudStatus",WorkQueue.status(p));tag.putString("hudPauseReason",WorkQueue.pauseReason(p));tag.putInt("hudCompleted",WorkQueue.completed(p));
             tag.putInt("hudRecall",DropRecall.remaining(p));tag.putBoolean("hudDomain",DomainFields.active(p));
             tag.putInt("artifactMemory",ArtifactState.of(p,kind).getList("memory",net.minecraft.nbt.Tag.TAG_COMPOUND).size());

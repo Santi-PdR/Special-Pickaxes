@@ -72,7 +72,7 @@ public final class ArtifactActions {
         if(intent!=null&&!intent.valid())return false;
         if(!WorldSafety.allowed(p,kind,p.blockPosition())||p.getMainHandItem()!=tool||tool.isEmpty()||intent!=null&&!intent.valid())return false;
         var data=ArtifactState.of(p,kind);long now=ArtifactState.now(p),ready=data.getLong("alternateReady");
-        int cooldown=Math.max(40,ArtifactConfig.COOLDOWN.get()*4);
+        int cooldown=AbilityCooldowns.alternateTicks();
         if(PersistedCooldown.active(now,ready,cooldown)){ArtifactFeedback.message(p,"alternate_cooldown",Math.max(1,(ready-now+19)/20));return false;}
         int cost=EnchantmentScaling.activationCost(tool,kind);
         if(!canSpendDurability(p,tool,cost))return false;
