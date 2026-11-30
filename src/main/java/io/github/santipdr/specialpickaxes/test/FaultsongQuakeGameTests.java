@@ -90,4 +90,15 @@ public final class FaultsongQuakeGameTests {
         }finally{zombie.discard();cow.discard();remote.discard();WorkQueue.cancel(p);MiningObservations.forget(p);}
         h.succeed();
     }
+    @GameTest(template="empty",batch="faultsong_partial_hurt")
+    public static void nativeDamageCallbackMovingCasterCannotMakeQuakeFree(GameTestHelper h){
+        var p=SeismicReworkGameTests.player(h,ArtifactKind.CHOIR);var origin=p.position();var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());mob.setNoAi(true);mob.setPos(origin.add(3,0,0));mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);mob.setHealth(100);h.getLevel().addFreshEntity(mob);int[] hits={0};
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingHurtEvent> move=e->{if(e.getEntity()==mob){hits[0]++;p.setPos(origin.add(1,0,0));}};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.LivingHurtEvent.class,move);
+        try{
+            h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&hits[0]==1&&mob.getHealth()<100&&mob.isAlive(),"native partial damage remains a paid activation");
+            h.assertTrue(!mob.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),"invalidated caster applies no later slow");
+            p.setPos(origin);float health=mob.getHealth();h.assertTrue(!ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.CHOIR)&&mob.getHealth()==health&&hits[0]==1,"restoring caster does not replay damage before cooldown");
+        }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);mob.discard();MiningObservations.forget(p);}h.succeed();
+    }
 }

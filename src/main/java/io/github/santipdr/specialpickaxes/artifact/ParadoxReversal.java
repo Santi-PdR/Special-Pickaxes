@@ -29,8 +29,9 @@ public final class ParadoxReversal {
             if(!WorldSafety.allowed(player,ArtifactKind.CRUCIBLE,player.blockPosition())||!context.valid())return false;
             var shots=EntitySelection.nearest(player.serverLevel(),Projectile.class,player.getBoundingBox().inflate(16),
                     shot->incoming(player,shot),player.position(),32);
+            boolean committed=false;
             for(var shot:shots){
-                if(!context.valid())return false;
+                if(!context.valid())return committed;
                 if(!incoming(player,shot))continue;
                 var owner=shot.getOwner();var position=shot.position();var velocity=shot.getDeltaMovement();
                 if(!WorldSafety.allowed(player,ArtifactKind.CRUCIBLE,shot.blockPosition())||!context.valid())continue;
@@ -39,13 +40,14 @@ public final class ParadoxReversal {
                 double speed=Math.min(4,Math.max(.8,shot.getDeltaMovement().length()));
                 if(!Double.isFinite(direction.lengthSqr())||direction.lengthSqr()<.5)continue;
                 // Reuse the same native projectile and payload: no cloned arrows, loot or explosions.
+                committed=true;
                 shot.setOwner(player);shot.setDeltaMovement(direction.scale(speed));
                 if(shot instanceof AbstractHurtingProjectile fireball){
                     fireball.xPower=direction.x*.1;fireball.yPower=direction.y*.1;fireball.zPower=direction.z*.1;
                 }
                 shot.hasImpulse=true;shot.hurtMarked=true;
             }
-            if(!context.valid())return false;
+            if(!context.valid())return committed;
             AbilityVfx.paradoxKnot(player,player.blockPosition(),true);return true;
         }finally{STARTING.remove(player.getUUID());}
     }

@@ -68,4 +68,16 @@ public final class ParadoxReversalGameTests {
         finally{shot.discard();shooter.discard();MiningObservations.forget(p);}
         h.succeed();
     }
+    @GameTest(template="empty",batch="paradox_reversal_partial_claim")
+    public static void laterClaimMovingCasterCannotMakeAlreadyReturnedArrowFree(GameTestHelper h){
+        var p=SeismicReworkGameTests.player(h,ArtifactKind.CRUCIBLE);var origin=p.position();var shooter=EntityType.SKELETON.create(h.getLevel());shooter.setPos(origin.add(7,0,0));h.getLevel().addFreshEntity(shooter);
+        var first=new Arrow(h.getLevel(),shooter);first.setPos(origin.add(2,1,0));first.setDeltaMovement(-1,0,0);h.getLevel().addFreshEntity(first);
+        var second=new Arrow(h.getLevel(),shooter);second.setPos(origin.add(4,1,0));second.setDeltaMovement(-1,0,0);h.getLevel().addFreshEntity(second);int[] moved={0};
+        java.util.function.Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> move=e->{if(e.player==p&&e.target.equals(second.blockPosition())&&first.getOwner()==p){moved[0]++;p.setPos(origin.add(1,0,0));}};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,move);
+        try{
+            h.assertTrue(ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.CRUCIBLE)&&moved[0]==1&&first.getOwner()==p&&second.getOwner()==shooter,"first native arrow returned, second stopped by invalidated caster, activation paid");
+            p.setPos(origin);h.assertTrue(!ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.CRUCIBLE)&&second.getOwner()==shooter,"restored origin cannot bypass cooldown to reverse the rest");
+        }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);first.discard();second.discard();shooter.discard();MiningObservations.forget(p);}h.succeed();
+    }
 }
