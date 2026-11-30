@@ -34,7 +34,7 @@ final class EventideVeilClientValidation {
             mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);mob.setPos(84.5,140,14.5);
             if(!level.addFreshEntity(mob))throw new IllegalStateException("Veil native pursuer failed to join");mob.setTarget(p);
             if(mob.getTarget()!=p)throw new IllegalStateException("Veil fixture must start with real pursuit");
-            var drop=new ItemEntity(level,80.5,140.5,17.5,new ItemStack(Items.DIAMOND));drop.setNoGravity(true);level.addFreshEntity(drop);
+            var drop=new ItemEntity(level,80.5,140.5,17.5,new ItemStack(Items.DIAMOND));drop.setNoGravity(true);drop.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);level.addFreshEntity(drop);
             data.putUUID("veilClientMob",mob.getUUID());data.putUUID("veilClientDrop",drop.getUUID());data.putLong("veilClientStart",now);return false;
         }
         if(now-data.getLong("veilClientStart")>240)throw new IllegalStateException("Real Eventide cloak input or native AI observation timed out");
@@ -48,7 +48,7 @@ final class EventideVeilClientValidation {
         if(!EventideVeil.active(p)||mob.getTarget()!=null||mob.isNoAi()||mob.getHealth()!=mob.getMaxHealth()
                 ||WorkQueue.busy(p)||DomainFields.active(p)||item.position().distanceToSqr(new net.minecraft.world.phys.Vec3(80.5,140.5,17.5))>.0001
                 ||!level.getBlockState(new BlockPos(82,140,12)).is(Blocks.TERRACOTTA))
-            throw new IllegalStateException("Real cloak failed pursuit/no-mining/no-magnet/no-freeze invariants");
+            throw new IllegalStateException("Real cloak failed: active="+EventideVeil.active(p)+" target="+mob.getTarget()+" noAI="+mob.isNoAi()+" health="+mob.getHealth()+" work="+WorkQueue.busy(p)+" domain="+DomainFields.active(p)+" drop="+item.position()+" terrain="+level.getBlockState(new BlockPos(82,140,12)));
         mob.setTarget(p);if(mob.getTarget()!=null)throw new IllegalStateException("Native Mob.setTarget reacquired cloaked player");
         int attempts=data.getInt("veilClientAttempts")+1;data.putInt("veilClientAttempts",attempts);
         if(attempts<40)return false;
