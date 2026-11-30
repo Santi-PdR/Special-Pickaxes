@@ -45,11 +45,18 @@ jobs:
       - run: python3 tools/scan_secrets.py "build/libs/$(python3 -c 'import json; print(json.load(open("build/RELEASE.json"))["file"])')" | tee build/verification-security.log
       - run: |
           set -o pipefail
-          ./gradlew runGameTestServer --stacktrace 2>&1 | tee build/verification-gametest.log
           mkdir -p run/logs
-          gametest_log=$(find build -path 'build/gametest-*/logs/latest.log' -type f -print -quit)
-          test -n "$gametest_log"
-          cp "$gametest_log" run/logs/gametest.log
+          : > build/verification-gametest.log
+          : > run/logs/gametest.log
+          # Every test still runs, but completed fixture chunks die with each JVM/world.
+          for shard in current legacy; do
+            echo "@@ GAME TEST SHARD $shard START" | tee -a build/verification-gametest.log
+            ./gradlew runGameTestServer -PgameTestShard="$shard" --stacktrace 2>&1 | tee -a build/verification-gametest.log
+            echo "@@ GAME TEST SHARD $shard END" | tee -a build/verification-gametest.log
+            gametest_log=$(find build -path "build/gametest-*-$shard/logs/latest.log" -type f -print -quit)
+            test -n "$gametest_log"
+            cat "$gametest_log" >> run/logs/gametest.log
+          done
           # latest.log may rotate at midnight; the tee transcript spans the entire run.
           # Scan both logs strictly, but require completion in the unrotated transcript.
           python3 tools/validate_runtime_logs.py run/logs/gametest.log build/verification-gametest.log

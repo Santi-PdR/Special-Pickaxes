@@ -15,6 +15,7 @@ with zipfile.ZipFile(jar) as z:
  assert 'Build-Commit: '+sha in manifest,manifest
  assert not any('/recipes/' in n or '/worldgen/' in n for n in z.namelist())
  assert not any('/test/' in n for n in z.namelist())
+ assert not any(n.startswith('data/specialpickaxes_legacy/') for n in z.namelist()), 'GameTest shard fixtures must never ship'
  assert not any(n.startswith('data/pickaxe_compat_test/') for n in z.namelist()), 'Compatibility fixtures must never ship'
  assert all(struct.unpack('>H',z.read(n)[6:8])[0]==61 for n in z.namelist() if n.endswith('.class'))
  for id in ids:

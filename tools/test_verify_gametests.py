@@ -3,10 +3,35 @@ import pathlib
 import tempfile
 import unittest
 
-from verify_gametests import expected_test_count, validate_log
+from verify_gametests import expected_test_count, validate_log, expected_shard_counts, validate_sharded_log
 
 
 class GameTestLogValidation(unittest.TestCase):
+    def test_shards_cover_every_source_test_and_do_not_ship_their_templates(self):
+        root = 'src/main/java/io/github/santipdr/specialpickaxes/test'
+        counts = expected_shard_counts(root)
+        self.assertEqual(sum(counts.values()), expected_test_count(root))
+        self.assertGreater(counts['legacy'], 0)
+        self.assertGreater(counts['current'], 0)
+        self.assertEqual(pathlib.Path('src/main/resources/data/specialpickaxes/structures/empty.nbt').read_bytes(),
+                         pathlib.Path('src/main/resources/data/specialpickaxes_legacy/structures/empty.nbt').read_bytes())
+        self.assertIn("exclude 'data/specialpickaxes_legacy/**'", pathlib.Path('build.gradle').read_text())
+
+    @staticmethod
+    def shard(name, count):
+        return f'@@ GAME TEST SHARD {name} START\n=== {count} GAME TESTS COMPLETE ===\nAll {count} required tests passed\n@@ GAME TEST SHARD {name} END\n'
+
+    def test_shard_gate_rejects_missing_repeated_miscounted_or_failed_runs(self):
+        a = self.shard('legacy', 4)
+        b = self.shard('current', 3)
+        counts = {'legacy': 4, 'current': 3}
+        self.assertEqual(validate_sharded_log(a+b, counts), 7)
+        for bad in (a, a+a, a+b.replace('3 GAME', '2 GAME'), a+b+'@@ GAME TEST SHARD current START',
+                    a+b.replace('All 3', 'failed!\nAll 3'), a+b.replace('current END', 'legacy END'),
+                    a+b+'failed!', a+'extra output\n'+b):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_sharded_log(bad, counts)
+
     def test_complete_clean_run(self):
         self.assertEqual(validate_log('=== 153 GAME TESTS COMPLETE ===\nAll 153 required tests passed', 153), 153)
 

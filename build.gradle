@@ -27,16 +27,17 @@ minecraft {
         }
         server { args '--nogui' }
         gameTestServer {
-            // The complete disposable suite retains hundreds of structure chunks and
-            // vanilla skylight snapshots until shutdown. Bound its heap explicitly;
-            // this does not set memory requirements for the shipped mod/server.
+            // Separate disposable worlds bound retained fixture chunks; default runs still include all tests.
+            def shard = project.findProperty('gameTestShard') ?: 'all'
+            if (!(shard in ['all', 'legacy', 'current'])) throw new GradleException('Unknown GameTest shard: ' + shard)
             jvmArgs '-Xmx3G'
-            workingDirectory project.file("build/gametest-${project.version}")
+            workingDirectory project.file("build/gametest-${project.version}-${shard}")
+            property 'forge.enabledGameTestNamespaces', shard == 'legacy' ? 'specialpickaxes_legacy' :
+                    shard == 'current' ? 'specialpickaxes' : 'specialpickaxes,specialpickaxes_legacy'
             property 'specialpickaxes.testConfig', 'true'
             property 'specialpickaxes.profileMining', 'true'
             property 'specialpickaxes.testFluids', 'true'
             property 'specialpickaxes.testOres', 'true'
-            property 'forge.enabledGameTestNamespaces', 'specialpickaxes'
         }
     }
 }
@@ -98,6 +99,7 @@ jar {
     manifest { attributes('Implementation-Version': project.version, 'Build-Commit': providers.exec { commandLine 'git', 'rev-parse', 'HEAD' }.standardOutput.asText.get().trim()) }
     exclude 'io/github/santipdr/specialpickaxes/test/**'
     exclude 'data/specialpickaxes/structures/empty.nbt'
+    exclude 'data/specialpickaxes_legacy/**'
     exclude 'data/pickaxe_compat_test/**'
     preserveFileTimestamps = false
     reproducibleFileOrder = true
@@ -105,7 +107,8 @@ jar {
 }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst {
-        def properties = file("build/gametest-${project.version}/server.properties")
+        def shard = project.findProperty('gameTestShard') ?: 'all'
+        def properties = file("build/gametest-${project.version}-${shard}/server.properties")
         properties.parentFile.mkdirs()
         // The disposable GameTest world must not spawn village AI that opens doors
         // and recursively generates neighboring lava chunks during unrelated tests.

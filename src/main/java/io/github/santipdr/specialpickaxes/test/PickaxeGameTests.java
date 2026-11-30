@@ -28,7 +28,7 @@ import net.minecraftforge.gametest.*;
 import java.util.*;
 import java.util.function.Consumer;
 
-@GameTestHolder(SpecialPickaxes.ID)
+@GameTestHolder("specialpickaxes_legacy")
 @PrefixGameTestTemplate(false)
 public final class PickaxeGameTests {
     @GameTest(template="empty",batch="rework_each_84") public static void curiosAttunementHelixStaysTightAndDistinct(GameTestHelper h){
