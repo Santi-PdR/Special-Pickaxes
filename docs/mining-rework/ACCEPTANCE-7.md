@@ -4,7 +4,7 @@ Fuente integrada probada: `7ac57b865208098355fc88f6121b49aea58029bb`, Forge veri
 
 ## Correcciones posteriores a dev.1 (no incluidas en esa descarga)
 
-La referencia anterior es histórica. `f551ba5` / CI46346248750 es la última integración completa aprobada:667GT, servidor empaquetado y cliente real. El seguimiento542f8f7 pasa670GT pero falla al cerrar por memoria del mundo de fixtures; no se declara SUCCESS. La separación de procesos/mundos de pruebas de369401f está pendiente. Consulte STATUS para fuente/ejecución y no atribuya sus cambios al JARdev.1.
+La referencia anterior es histórica. Última revalidación completa aprobada: `fe0a46a308e64639c951a916b9db66d7b015e5f0` / CI46508351574 SUCCESS685GT/218JUnit, servidor y cliente15variantes/30tooltips/bolsaviva; evidencia descargada y logs estrictos revalidados. El número menor de escenas elimina modos legacy retirados, no picos. Bloques posteriores de pasivas/cooldowns/salida física deÍcaro aún pendientesCI;08a31fe/46535369705 falla en fixture de botín profundo. Consulte STATUS para fuente/ejecución y no atribuya cambios posteriores al JARdev.1.
 
 | Pico | Primaria vigente | Secundaria vigente y diferencia de acción |
 |---|---|---|
@@ -14,7 +14,7 @@ La referencia anterior es histórica. `f551ba5` / CI46346248750 es la última in
 | Paradox | Cuña causal minera | Devuelve los proyectiles entrantes existentes; no otra cuña ni transmutación. |
 | Stasis/Éxtasis | Barrera fija o campo portátil restaurados | Aguja temporal: línea precisa de hasta13bloques; no una barrera mayor. |
 | Worldloom | Terraza descendente | Calzada/puente/escalera con materiales pagados de mano secundaria; no cosecha/otra excavación. |
-| Ícaro | Alas de excavación autoradas | Ascenso físico hasta superficie con apertura/aterrizaje seguro, sinTP. |
+| Ícaro | Alas de excavación autoradas | Ascenso físico con apertura; salida lateral sobre apoyo existente añadida en35e6f5f, pendienteCI/cliente, sinTP. |
 | Axiom | Núcleo profundo estrecho | Salto seguro por espacio libre/suelo existente; no mina un segundo núcleo. |
 | Exodium | Desmontaje de techo de arriba abajo | Sentencia estelar: un hostil bajo mira, aviso12ticks y golpe nativo; no explosión/terreno. |
 | Hellspec | Corte compacto alto | Forja portátil de la mano secundaria con receta nativa; no erupción minera. |
@@ -31,7 +31,7 @@ Esta tabla describe rutas de producción, no certifica que todas las primarias y
 | Picos diferentes, sin un mismo megafrente para todos | Once huellas propias en `SignatureExcavation`; `everySignatureHasUniqueBoundedForwardFootprint` y `everyReworkedPrimaryUsesItsBoundedSignatureAndNativeLoot`. | Geometría, límites y entrada real comprobados. La utilidad/balance percibidos no se deducen del número de tests. El ejemplo 6×6 no se convierte en una obligación. |
 | Curios no excava ni cambia el mundo | `CuriosEffectActive`, perfiles de efectos por fuente; `equippedEffectsNeverStartMiningOrFlight`, copia de cada perfil y activación física `CURIO_KEY_OK`. | Los efectos pueden mejorar acciones del jugador (Prisa/Salto), pero activar no programa roturas ni fuerza ascenso. Los hooks originales protegidos no se cambian. |
 | Paradox no queda en selector ni bloquea velocidad manual | `realParadoxControlStartsWedgeWithoutSelectionOrSpeedLock`. | SELECT rechaza selección retirada; ACTIVATE inicia cuña, cancelar termina el trabajo. No se recupera transmutación. |
-| Ícaro asciende físicamente y abre techo sólo durante vuelo sostenido | `IcarianFlight`, controles/lease de fuente y escenario cliente `ICARUS_CEILINGS_OK`. | No se sustituye por teletransporte. Activación Curios da efectos, no inicia este vuelo. |
+| Ícaro asciende físicamente y abre techo sólo durante vuelo sostenido | `IcarianFlight`, controles/lease de fuente y escenario cliente `ICARUS_CEILINGS_OK`. | No se sustituye por teletransporte. La prueba anterior aceptaba volver al fondo protegido: no acreditaba salida segura.35e6f5f exige paso lateral físico y aterrizaje arriba, pendienteCI. Activación Curios da efectos, no inicia este vuelo. |
 | Sólo extractor resalta menas/drops apropiados | `WorldSafety.tagIridiumDrop`, `OreDropHighlight` y regresiones de loot no resaltado para Alba/copia/Curios. | No se añade brillo general de bloques. Partículas authored no equivalen a marcar entidades con Glowing. |
 | Rompibles apropiados, arenisca/terracota; no líquidos, máquinas o irrompibles | Elegibilidad y cosechabilidad nativas en `NaturalExcavationProgram`/`WorldSafety`; regresión de once firmas sobre terracota, pruebas de barreras/fluidos/tiers. | El loot y la autorización siguen la ruta Forge nativa, no un reemplazo de loot tables. Compatibilidad universal con todos los mods no está demostrada. |
 | Arena/grava que cae durante excavación | `signatureHarvestsRealGravelFallingAfterActivation` y seguimiento de celdas ya abiertas. | Seguimiento acotado en huella y tiempo; no escaneo infinito del mundo. |

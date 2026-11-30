@@ -32,8 +32,9 @@ final class FaultsongClientValidation {
             ArtifactState.of(p,ArtifactKind.CHOIR).remove("alternateReady");ArtifactState.of(p,ArtifactKind.CHOIR).remove("inputTick");
             var zombie=EntityType.ZOMBIE.create(level);zombie.setNoAi(true);zombie.setPersistenceRequired();
             zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);zombie.setHealth(100);
-            zombie.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.NETHERITE_HELMET));zombie.setPos(15.5,100,14.5);
-            var cow=EntityType.COW.create(level);cow.setNoAi(true);cow.setPos(9.5,100,14.5);
+            zombie.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.NETHERITE_HELMET));// Both actors are in the real north-facing camera frustum, not off-screen east/west.
+            zombie.setPos(14.5,100,11.5);
+            var cow=EntityType.COW.create(level);cow.setNoAi(true);cow.setPos(10.5,100,11.5);
             if(!level.addFreshEntity(zombie)||!level.addFreshEntity(cow))throw new IllegalStateException("Quake client native entities did not join");
             data.putUUID("quakeClientZombie",zombie.getUUID());data.putUUID("quakeClientCow",cow.getUUID());
             data.putFloat("quakeClientCowHealth",cow.getHealth());data.putLong("quakeClientStart",now);return false;
