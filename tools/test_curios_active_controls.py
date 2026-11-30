@@ -3,6 +3,17 @@ import unittest
 
 ROOT = pathlib.Path('src/main/java/io/github/santipdr/specialpickaxes')
 class CuriosActiveControls(unittest.TestCase):
+    def test_native_passives_and_copies_share_live_slot_boundaries_except_protected_originals(self):
+        server = (ROOT/'SpecialPickaxes.java').read_text()
+        self.assertIn('CuriosPassiveDispatch.tick(player,equipped.stack(),()->CuriosCompat.pickInSlotFresh(player,equipped.slot()))', server)
+        self.assertIn('CuriosPassiveDispatch.hurt(p,equipped.stack(),()->CuriosCompat.pickInSlotFresh(p,equipped.slot()),e,sharedStarfallGuard)', server)
+        dispatch = (ROOT/'artifact/CuriosPassiveDispatch.java').read_text()
+        self.assertIn('kind==ArtifactKind.IRIDIUM||kind==ArtifactKind.SEAM_RIPPER', dispatch)
+        self.assertIn('if(original(item.kind))ArtifactPassives.tick(player,item.kind)', dispatch)
+        self.assertIn('if(original(item.kind))ArtifactPassives.onCuriosDamage(player,event,item.kind,shared)', dispatch)
+        self.assertIn('else WorldbreakerCuriosPassives.tick(player,stack,current)', dispatch)
+        self.assertIn('else WorldbreakerCuriosPassives.hurt(player,stack,current,event,shared)', dispatch)
+
     def test_equipped_packet_uses_live_slot_identity_before_dispatch(self):
         source = (ROOT/'network/RelicNetwork.java').read_text()
         start = source.index('if(intent.action()==RelicControl.Action.CURIO_ACTIVATE)')

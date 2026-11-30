@@ -180,9 +180,7 @@ public final class SpecialPickaxes {
                     if(current!=null)ArtifactFeedback.curiosAttunement(player,current);
                 }
                 if(current!=null){
-                    if(equipped.stack().getItem() instanceof ArtifactItem pick&&pick.kind==ArtifactKind.WORLDBREAKER)
-                        WorldbreakerCuriosPassives.tick(player,equipped.stack(),()->CuriosCompat.pickInSlotFresh(player,equipped.slot()));
-                    else ArtifactPassives.tick(player,current);
+                    CuriosPassiveDispatch.tick(player,equipped.stack(),()->CuriosCompat.pickInSlotFresh(player,equipped.slot()));
                 }
             }
         }
@@ -258,9 +256,8 @@ public final class SpecialPickaxes {
             ArtifactPassives.onSharedNullVeilGuard(p,e);
             var equipped=CuriosCompat.findFresh(p);
             if(equipped!=null&&equipped.stack().getItem() instanceof ArtifactItem pick){
-                if(pick.kind==ArtifactKind.WORLDBREAKER)
-                    WorldbreakerCuriosPassives.hurt(p,equipped.stack(),()->CuriosCompat.pickInSlotFresh(p,equipped.slot()),e,sharedStarfallGuard);
-                else if(pick.kind!=ArtifactKind.INTERREGNUM)ArtifactPassives.onCuriosDamage(p,e,pick.kind,sharedStarfallGuard);
+                if(pick.kind!=ArtifactKind.INTERREGNUM)
+                    CuriosPassiveDispatch.hurt(p,equipped.stack(),()->CuriosCompat.pickInSlotFresh(p,equipped.slot()),e,sharedStarfallGuard);
             }
         }
     }

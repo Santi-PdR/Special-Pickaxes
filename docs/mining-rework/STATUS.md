@@ -1,7 +1,14 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Auditoría de activaciones parciales, pendiente de CI
-`6340e66` y `3b6ce0e` corrigen reintentos gratuitos tras callbacks nativos en Alba/Faultsong/Paradox: una vez iniciada la restauración, intento de daño autorizado o reescritura de proyectil, interrupciones posteriores cortan los objetivos/efectos restantes sin omitir cooldown. CuatroGT nuevos comprueban movimiento/desarme tras curación, movimiento tras daño y segundo claim tras devolver una flecha. Fuerza/radios/arte/Curios/originales no cambian. CI46440305401/3b6ce0e en curso;674GT esperados, **no aprobados todavía**. Local191Python(1skip),25recursos y escaneo de secretos pasan.
+### Revalidación conjunta de controles y velocidad aprobada
+Fuente `fe0a46a308e64639c951a916b9db66d7b015e5f0` / CI [46508351574](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46508351574) **SUCCESS**. Evidencia descargada y verificada en `/tmp/roster-ok`: **685GameTests (285actuales+400históricos)**, compilación y218JUnit sin fallos/errores/omisiones. Logs de ambos shards, servidor empaquetado y cliente pasan el detector estricto. Cliente real confirma15variantes interactivas/30tooltips (13picos, más Ícaro/Stasis), todas las secundarias y bolsa viva10renders20diamantes/5oro. Los modos legacy retirados ya no inflan el recorrido ni se anuncian como habilidades.
+
+Incluye guardas de intención previas a callbacks para11rediseñados y copias, controles vivos coherentes con guía, rechazo de modos retirados sin cancelar trabajo y recuperación de velocidad manual ante etiquetas antiguas. Originales/modelos/texturas intactos. CI anterior aeeb163/46508288665 falló por una aserciónPython de texto de cabecera desactualizada; fe0a46a ajusta esa expectativa a las variantes reales, no rebaja runtime.
+
+Bloque actual **pendienteCI**: pasivas nativas rediseñadas usan la misma validación del slot original que sus copias. Si un callback retira el equipo, no siguen concediendo efectos/reacciones posteriores. Iridium/Strata conservan dispatch anterior. TresGT nuevos cubren retirada durante primer efecto en11picos, retirada durante permisos en8reaccioneshostiles y perfiles vivos. Sin publicación ni afirmación de FPS/TPS o reforma terminada.
+
+### Auditoría de activaciones parciales, ya incluida en CI aprobada
+`6340e66` y `3b6ce0e` corrigen reintentos gratuitos tras callbacks nativos en Alba/Faultsong/Paradox: una vez iniciada la restauración, intento de daño autorizado o reescritura de proyectil, interrupciones posteriores cortan los objetivos/efectos restantes sin omitir cooldown. CuatroGT nuevos comprueban movimiento/desarme tras curación, movimiento tras daño y segundo claim tras devolver una flecha. Fuerza/radios/arte/Curios/originales no cambian. CI46440305401/3b6ce0e SUCCESS674GT; también incluida en la revalidación conjunta fe0a46a/685GT. Local191Python(1skip),25recursos y escaneo de secretos pasan.
 
 Última integración anterior también aprobada: `47faa0400aa2c64d0c51ef596654ad6ca5ad1e8d` / CI46355634849 SUCCESS670GT y cliente completo; evidencia `/tmp/latest-reform`, incluidas capturas reales de las nuevas secundarias. No atribuir ese éxito a las cuatro regresiones nuevas.
 
