@@ -65,6 +65,16 @@ class OverhaulContracts(unittest.TestCase):
         publication = workflow.split('- name: Publish downloadable test build', 1)[1].split('env:', 1)[0]
         self.assertIn("vars.ALLOW_PUBLIC_ASSET_REDISTRIBUTION == 'true'", publication)
 
+    def test_stasis_brief_describes_restored_barrier_not_retired_primary_line(self):
+        for locale in ('en_us', 'es_es', 'es_uy'):
+            texts = json.loads((ASSETS / 'lang' / (locale + '.json')).read_text())
+            for prefix in ('guide.brief.main.', 'tooltip.specialpickaxes.', 'tooltip.specialpickaxes.secondary.'):
+                text = texts[prefix + 'interregnum']
+                self.assertIn('barrier' if locale == 'en_us' else 'barrera', text)
+                self.assertNotIn('precise line' if locale == 'en_us' else 'línea precisa', text)
+            self.assertIn('13', texts['guide.brief.alt.interregnum'])
+            self.assertNotIn('Extends' if locale == 'en_us' else 'Extiende', texts['guide.alt.interregnum'])
+
     def test_eventide_veil_keeps_rebindable_activation_without_obsolete_pause_control(self):
         for locale in ('en_us', 'es_es'):
             texts = json.loads((ASSETS / 'lang' / (locale + '.json')).read_text())
