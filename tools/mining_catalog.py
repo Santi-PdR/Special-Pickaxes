@@ -145,6 +145,12 @@ MODES={'palimpsest': {'solar_rupture': ('SOLAR RUPTURE: fracture the earth with 
                                'ese material exacto, hasta 256. Conserva menas, bloques colocados, fluidos y '
                                'máquinas.')}}
 
+def live_mode_keys(identity):
+    """Interactive controls, not the legacy keys retained for resource/data compatibility."""
+    keys = tuple(MODES[identity])
+    return keys if identity in ('icarus', 'interregnum') else keys[:1]
+
+
 def keybound_how(text):
  return re.sub(r"\b[RCX]\b", lambda match: {'R':'%1$s','C':'%2$s','X':'%3$s'}.get(match[0],match[0]), text)
 

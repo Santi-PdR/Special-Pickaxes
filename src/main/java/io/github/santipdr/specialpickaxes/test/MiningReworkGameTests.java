@@ -360,8 +360,9 @@ public final class MiningReworkGameTests {
         h.assertTrue(ArtifactInteraction.use(p,p.getMainHandItem(),ArtifactKind.CRUCIBLE,false),"selection armed");
         RelicControl.corner(p,at);RelicControl.corner(p,at);
         h.assertTrue(ArtifactInteraction.cornerCount(p)==1&&!WorkQueue.busy(p),"duplicate first corner cannot submit region");
-        ArtifactState.of(p,ArtifactKind.CRUCIBLE).remove("inputTick");RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.MODE);
-        h.assertTrue(!ArtifactInteraction.selecting(p)&&ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==1,"mode change clears incompatible selection");finish(h,p);
+        ArtifactState.of(p,ArtifactKind.CRUCIBLE).remove("inputTick");
+        h.assertTrue(!RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.MODE)&&ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==0&&ArtifactInteraction.cornerCount(p)==1,"retired mode cannot mutate even an explicitly opened legacy selector");
+        h.assertTrue(RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.CANCEL)&&!ArtifactInteraction.selecting(p),"explicit cancel still clears legacy selection");finish(h,p);
     }
     @GameTest(template="empty",batch="rework_each_07") public static void axiomPacketCannotExecuteTwice(GameTestHelper h){
         var p=player(h,ArtifactKind.AXIOM);var at=h.absolutePos(new BlockPos(5,4,7));

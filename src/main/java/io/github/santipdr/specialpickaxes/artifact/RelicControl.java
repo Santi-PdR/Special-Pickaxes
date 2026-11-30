@@ -12,6 +12,8 @@ public final class RelicControl {
         var k=item.kind;var tool=p.getMainHandItem();
         boolean copiedWorldbreaker=k==ArtifactKind.WORLDBREAKER&&tool.hasTag()&&tool.getTag().contains("copiedSkill");
         if(action==Action.CANCEL)return cancel(p,k);
+        // A retired mode request must not cancel a running skill or throttle the next real input.
+        if(action==Action.MODE&&SignatureExcavation.handles(k)&&!ArtifactInteraction.hasLiveModes(k))return false;
         // Bound packet spam without preventing an emergency cancellation.
         var data=ArtifactState.of(p,k);long now=ArtifactState.now(p);
         if(data.contains("inputTick")&&InputThrottle.recent(now,data.getLong("inputTick"),2))return false;data.putLong("inputTick",now);
@@ -32,7 +34,7 @@ public final class RelicControl {
                 return ArtifactInteraction.use(p,tool,k,false);
             case MODE:
                 if(copiedWorldbreaker)return false;
-                if(ArtifactInteraction.modeCount(k)<2)return false;
+                if(!ArtifactInteraction.hasLiveModes(k))return false;
                 IcarianFlight.stop(p);ExodiumJudgment.stop(p);WorkQueue.cancel(p);ArtifactInteraction.clear(p);DomainFields.stop(p);
                 ArtifactState.rotate(p,k);tool.getOrCreateTag().putInt("artifactMode",ArtifactState.mode(p,k));ArtifactInteraction.display(p,tool,k);ArtifactFeedback.message(p,"named_mode",net.minecraft.network.chat.Component.translatable("mode.specialpickaxes."+ArtifactInteraction.modeKey(k,ArtifactState.mode(p,k))));ArtifactFeedback.cue(p,"select");return true;
             case ACTIVATE:

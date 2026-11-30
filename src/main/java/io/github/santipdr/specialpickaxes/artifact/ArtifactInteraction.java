@@ -18,6 +18,11 @@ public final class ArtifactInteraction {
     public static boolean regional(ArtifactKind k,int mode){return k==ArtifactKind.CRUCIBLE||k==ArtifactKind.WORLDBREAKER&&mode==5;}
     /** Compatibility API returns a defensive copy; callers cannot edit the shared catalog. */
     public static String[] modes(ArtifactKind k){return ArtifactModeCatalog.keys(k).toArray(String[]::new);}
+    /** Only authored variants remain live; old material/cut catalogs are data compatibility, not controls. */
+    public static boolean hasLiveModes(ArtifactKind kind){
+        return kind==ArtifactKind.ICARUS||kind==ArtifactKind.INTERREGNUM
+                ||!SignatureExcavation.handles(kind)&&modeCount(kind)>1;
+    }
     public static int modeCount(ArtifactKind k){return ArtifactModeCatalog.keys(k).size();}
     public static String modeKey(ArtifactKind k,int mode){
         var keys=ArtifactModeCatalog.keys(k);return keys.get(Math.floorMod(mode,keys.size()));

@@ -11,7 +11,7 @@
   "guide.brief.alt.interregnum": "Extracts a precise line of up to 13 natural blocks from the aimed block.",
   "guide.brief.main.worldloom": "Dismantles a terrace below the aimed face, bottom-up.",
   "guide.brief.alt.worldloom": "Widens the excavation terrace.",
-  "guide.brief.main.icarus": "Clears horizontal wing space ahead.",
+  "guide.brief.main.icarus": "Excavates two rising wings up to 32 blocks forward. Switch between forward and wide wings.",
   "guide.brief.alt.icarus": "Ascends while clearing space above your body.",
   "guide.brief.main.hollow_axiom": "Drills a narrow deep core from the target.",
   "guide.brief.alt.hollow_axiom": "Deepens the core cut.",
@@ -749,5 +749,7 @@
   "guide.control.pouch": "Sneak + right-click in air: open pouch and enable ability-loot storage. Click: stack; right-click: one.",
   "pouch.specialpickaxes.enabled": "Capture ON · right-click to toggle",
   "pouch.specialpickaxes.disabled": "Capture OFF · right-click to toggle",
-  "guide.signature": "Signature ability"
+  "guide.signature": "Signature ability",
+  "guide.brief.main.icarus.forward": "Excavates two rising wings up to 32 blocks forward, keeping a narrower lateral footprint.",
+  "guide.brief.main.icarus.wide": "Excavates broader rising wings, spreading sideways faster while advancing up to 32 blocks."
 }

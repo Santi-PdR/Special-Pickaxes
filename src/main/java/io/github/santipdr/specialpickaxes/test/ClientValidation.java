@@ -16,7 +16,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 public final class ClientValidation {
     private record Scene(ArtifactKind kind,int mode){}
     private static final java.util.List<Scene> SCENES=new java.util.ArrayList<>();
-    static {for(var k:ArtifactKind.playableValues())for(int m=0;m<ArtifactInteraction.modeCount(k);m++)SCENES.add(new Scene(k,m));}
+    static {for(var k:ArtifactKind.playableValues())for(int m=0;m<(ArtifactInteraction.hasLiveModes(k)?ArtifactInteraction.modeCount(k):1);m++)SCENES.add(new Scene(k,m));}
     private static int ticks,modeAckWait;
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e){
         if(!Boolean.getBoolean("specialpickaxes.clientSmoke")||e.phase!=TickEvent.Phase.END)return;

@@ -3,10 +3,20 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from mining_catalog import IDS, apply, keybound_how
+from mining_catalog import IDS, MODES, apply, keybound_how, live_mode_keys
 
 
 class MiningCatalogTests(unittest.TestCase):
+    def test_interactive_gallery_covers_every_pick_but_only_real_variants(self):
+        self.assertEqual(sum(len(live_mode_keys(identity)) for identity in IDS), 15)
+        for identity in IDS:
+            self.assertEqual(len(live_mode_keys(identity)), 2 if identity in ('icarus', 'interregnum') else 1)
+            self.assertEqual(live_mode_keys(identity)[0], next(iter(MODES[identity])))
+        self.assertEqual(len(MODES['paradox_crucible']), 12, 'legacy resources remain available, not live controls')
+        client = Path('src/main/java/io/github/santipdr/specialpickaxes/test/ClientValidation.java').read_text()
+        self.assertIn('ArtifactInteraction.hasLiveModes(k)?ArtifactInteraction.modeCount(k):1', client)
+        self.assertIn('for mode in live_mode_keys(id)', Path('tools/client_smoke.py').read_text())
+
     def test_instruction_action_letters_become_indexed_key_arguments(self):
         self.assertEqual(keybound_how('Press R. C switches modes; X recalls drops.'),
                          'Press %1$s. %2$s switches modes; %3$s recalls drops.')

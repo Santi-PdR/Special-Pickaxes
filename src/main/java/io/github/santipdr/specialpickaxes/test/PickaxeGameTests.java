@@ -533,9 +533,9 @@ public final class PickaxeGameTests {
                 &&ArtifactInteraction.cornerCount(wearer)==2,"denied wireframe particles do not swallow corners or cancel selection");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_249") public static void controlsRecoverFromSubtractionOverflowInPersistedInput(GameTestHelper h){
-        var wearer=player(h,ArtifactKind.EVENTIDE);var data=ArtifactState.of(wearer,ArtifactKind.EVENTIDE);data.putLong("inputTick",Long.MIN_VALUE);
-        h.assertTrue(RelicControl.execute(wearer,ArtifactKind.EVENTIDE,RelicControl.Action.MODE)&&ArtifactState.mode(wearer,ArtifactKind.EVENTIDE)==1,"ancient malformed input does not lock the mode control");
-        h.assertTrue(!RelicControl.execute(wearer,ArtifactKind.EVENTIDE,RelicControl.Action.MODE),"ordinary immediate repeats are still throttled");finish(h,wearer);
+        var wearer=player(h,ArtifactKind.ICARUS);var data=ArtifactState.of(wearer,ArtifactKind.ICARUS);data.putLong("inputTick",Long.MIN_VALUE);
+        h.assertTrue(RelicControl.execute(wearer,ArtifactKind.ICARUS,RelicControl.Action.MODE)&&ArtifactState.mode(wearer,ArtifactKind.ICARUS)==1,"ancient malformed input does not lock the mode control");
+        h.assertTrue(!RelicControl.execute(wearer,ArtifactKind.ICARUS,RelicControl.Action.MODE),"ordinary immediate repeats are still throttled");finish(h,wearer);
     }
     @GameTest(template="empty",batch="rework_each_250") public static void pauseControlReportsBlockedResumeAsRejected(GameTestHelper h){
         var wearer=player(h,ArtifactKind.PALIMPSEST);var at=target(h);
@@ -4443,20 +4443,20 @@ public final class PickaxeGameTests {
         inputReady(p,ArtifactKind.CRUCIBLE);h.assertTrue(WorkQueue.togglePause(p),"R confirms analyzed region");for(int tick=0;tick<10&&WorkQueue.busy(p);tick++)WorkQueue.tick();
         h.assertTrue(h.getLevel().getBlockState(at).isAir(),"confirmed fracture excavates and ignores the offhand material");finish(h,p);
     }
-    @GameTest(template="empty",batch="legacy_each_41") public static void modeIsIndependentOfSecondaryAndIncompleteSelection(GameTestHelper h){
+    @GameTest(template="empty",batch="legacy_each_41") public static void retiredMaterialModeCannotReturnThroughLegacyControls(GameTestHelper h){
         var p=player(h,ArtifactKind.CRUCIBLE);var at=target(h);
         RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.SELECT);RelicControl.corner(p,at);
         inputReady(p,ArtifactKind.CRUCIBLE);h.assertTrue(!RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.CONFIRM),"incomplete state cannot confirm");
-        inputReady(p,ArtifactKind.CRUCIBLE);h.assertTrue(RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.MODE)&&!ArtifactInteraction.selecting(p),"mode cancels incompatible selection");h.assertTrue(ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==1,"selected transform persists after leaving selection");
+        inputReady(p,ArtifactKind.CRUCIBLE);h.assertTrue(!RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.MODE)&&!ArtifactInteraction.selecting(p),"retired material mode cannot reappear through direct controls");h.assertTrue(ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==0,"ignored mode leaves source state unchanged");
         RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.CANCEL);h.assertTrue(!ArtifactInteraction.selecting(p),"explicit cancel exits");finish(h,p);
     }
 
 
-    @GameTest(template="empty",batch="legacy_each_42") public static void changingToDirectModeLeavesNoSelector(GameTestHelper h){
+    @GameTest(template="empty",batch="legacy_each_42") public static void retiredMaterialModeLeavesDirectControlsUntouched(GameTestHelper h){
         var p=player(h,ArtifactKind.CRUCIBLE);var at=target(h);
         RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.SELECT);RelicControl.corner(p,at);
         inputReady(p,ArtifactKind.CRUCIBLE);RelicControl.execute(p,ArtifactKind.CRUCIBLE,RelicControl.Action.MODE);
-        h.assertTrue(ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==1&&!ArtifactInteraction.selecting(p),"direct carve cannot inherit an active corner selector");finish(h,p);
+        h.assertTrue(ArtifactState.mode(p,ArtifactKind.CRUCIBLE)==0&&!ArtifactInteraction.selecting(p),"ignored material mode cannot revive the retired corner selector");finish(h,p);
     }
     @GameTest(template="empty",batch="rework_each_35",timeoutTicks=120) public static void worldloomRootsHoldHostilesThenReleaseCleanly(GameTestHelper h){
         var owner=player(h,ArtifactKind.WORLDLOOM);

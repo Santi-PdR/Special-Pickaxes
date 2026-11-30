@@ -11,7 +11,7 @@
   "guide.brief.alt.interregnum": "Extrae una línea precisa de hasta 13 bloques naturales desde el bloque apuntado.",
   "guide.brief.main.worldloom": "Desmonta una terraza bajo la cara apuntada, de abajo hacia arriba.",
   "guide.brief.alt.worldloom": "Amplía la terraza de extracción.",
-  "guide.brief.main.icarus": "Abre espacio para las alas en una franja horizontal.",
+  "guide.brief.main.icarus": "Excava dos alas ascendentes hasta 32 bloques al frente. Alterna entre alas frontales y anchas.",
   "guide.brief.alt.icarus": "Asciende abriendo el espacio sobre tu cuerpo.",
   "guide.brief.main.hollow_axiom": "Perfora un núcleo profundo y estrecho desde el objetivo.",
   "guide.brief.alt.hollow_axiom": "Profundiza la perforación del núcleo.",
@@ -749,5 +749,7 @@
   "guide.control.pouch": "Agacharse + clic derecho al aire: abrir bolsa y guardar loot de habilidades. Clic: stack; derecho: una unidad.",
   "pouch.specialpickaxes.enabled": "Captura SÍ · clic derecho para cambiar",
   "pouch.specialpickaxes.disabled": "Captura NO · clic derecho para cambiar",
-  "guide.signature": "Habilidad propia"
+  "guide.signature": "Habilidad propia",
+  "guide.brief.main.icarus.forward": "Excava dos alas ascendentes hasta 32 bloques al frente, con menor extensión lateral.",
+  "guide.brief.main.icarus.wide": "Excava alas ascendentes más anchas, con mayor expansión lateral y hasta 32 bloques de avance."
 }
