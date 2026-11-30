@@ -1,10 +1,14 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-Última ejecución completa aprobada: `f551ba576a4c00129f58e88fb126be1940b67064`, CI [46346248750](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46346248750) **SUCCESS**. Compilación/218JUnit y **667 GameTests** aprobados, servidor empaquetado y cliente real completos. Evidencia `/tmp/titanok`. Cliente confirmó `EVENTIDE_VEIL_OK nativeTargetAttempts=40 removalAllowsTarget=true damage=none terrain=intact drops=unmoved`, `EXODIUM_JUDGMENT_OK windupObserved=true nativeHealth=138.56 terrain=intact` y `WORLDBREAKER_CHALLENGE_OK nativeTarget=true weakness=true absorption=40 resistance=4 damage=none terrain=intact`.
+Última ejecución completa aprobada: `369401f3db9282e042a23eb312610f71654c5d66`, CI [46353781295](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46353781295) **SUCCESS**. Compilación/218JUnit, **670GameTests** (270actuales+400históricos), ambos procesos cierran sin errores, servidor empaquetado y cliente real completos. Evidencia `/tmp/shardok`, conteo total670 y logs estrictos revalidados tras descargar.
+
+Cliente confirmó otra vez `EVENTIDE_VEIL_OK nativeTargetAttempts=40 removalAllowsTarget=true damage=none terrain=intact drops=unmoved`, `EXODIUM_JUDGMENT_OK windupObserved=true nativeHealth=138.56 terrain=intact` y `WORLDBREAKER_CHALLENGE_OK nativeTarget=true weakness=true absorption=40 resistance=4 damage=none terrain=intact`. El veto nativo de daño con relojexacto está incluido en270actuales; ningún test retirado para obtener verde.
+
+Resueltos en esta ejecución: aislamiento del hook cancelable de Exodium y cierreOOM del harness mediante procesos/mundos separados (no sólo aumentarheap). Los commits posteriores hasta47faa04 sólo cambian generación de fixtures, documentación y prioridad de capturas en exportación, no mecánicas/resourcesdeusuario; no atribuir automáticamente el SUCCESS de369401f a sus nuevas validaciones. Sin publicación ni reforma global cerrada.
 
 Seguimiento posterior `cb2bce2`/CI46346343529 **FAIL**: al añadir tres regresiones de Exodium, falla únicamente `nativeHurtCancellationPreventsDamageWithoutRetry`. El mensaje original no distingue hits/salud/job, por lo que se amplía diagnóstico antes de modificar la habilidad o rebajar la aserción. Pared durante windup y retag de copia pasan. CI46347318904/fb7de8a (heap del harness) todavía en curso; no atribuirle el éxito anterior. No nueva publicación ni cierre de reforma.
 
-Seguimiento `542f8f7`/CI46352025004: **los670GameTests requeridos pasan**, incluido veto nativo de daño con relojexacto; después el proceso falla por OOM en cierre nativo. No es éxito global ni acredita cliente deHEAD. `369401f`/CI46353781295 divide CI en mundos/procesos de270actuales y400históricos, sin quitar tests, con conteos/miembros estrictamente validados y templates excluidos delJAR. Pendiente ejecución; el aumento3G por sí solo no arregló el cierre.
+Seguimiento `542f8f7`/CI46352025004: **los670GameTests requeridos pasan**, incluido veto nativo de daño con relojexacto; después el proceso falla por OOM en cierre nativo. No es éxito global ni acredita cliente deHEAD. `369401f`/CI46353781295 resolvió ese cierre con270actuales y400históricos en procesos/mundos separados, cobertura estricta y fixtures fuera delJAR. El aumento3G por sí solo no lo arregló.
 
 Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Alba/Renacer Solar**: curación nativa y protección de portador/equipo, sin radar/minería; CI46208593699/078b2cd SUCCESS633GT, cliente `SOLAR_RENEWAL_OK health=20.0 cleansed=true protected=true terrain=intact`.
@@ -19,7 +23,7 @@ Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Worldbreaker/Desafío del titán**: propia sin copia provoca32hostiles32bloques con target nativo y DebilidadV10s; protección personal ResistenciaIV/AbsorciónX20s. Sin cola/daño/dominio; copias siguen secundariafuente. Tests y escenaX aprobados en CI46346248750.
 - **Eventide**: fixture sin imán corregida en adbfcc5 para eliminar velocidadaleatoria inicial del drop; diagnóstico de cada condición añadido. Corrección confirmada por cliente en CI46346248750.
 
-Pendientes concretos: validar los dos procesos de pruebas y HEAD completo y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
+Pendientes concretos: validar cambios posteriores de exportación/fixtures y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
 
 Primer bloque corregido, conservado como evidencia histórica de fe04b3e (CI46201040063 SUCCESS629GT, `/tmp/quakeclientok`):
 
