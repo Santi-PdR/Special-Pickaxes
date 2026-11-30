@@ -252,14 +252,14 @@ public final class ClientValidation {
         if(data.getDouble("flightRise")<59.98||world+inventory!=53)
             throw new IllegalStateException("Deep ascent native loot not conserved: world="+world+" inventory="+inventory);
         if(!data.getBoolean("flightSurfaceReached")){
-            if(y<159.98||!IcarianFlight.protectsFall(p))throw new IllegalStateException("Ascent ended below surface or without landing guard");
+            if(y<156.98||Math.abs(p.getX()-.5)+Math.abs(p.getZ()-14.5)<.7||!IcarianFlight.protectsFall(p))throw new IllegalStateException("Ascent ended below surface, above the shaft or without landing guard");
             data.putBoolean("flightSurfaceReached",true);
             p.sendSystemMessage(Component.literal("ICARUS_SURFACE_OK rise="+data.getDouble("flightRise")));
         }
-        // Let normal client/server gravity bring the player down the excavated shaft.
+        // Let normal client/server gravity settle onto the intact lateral surface.
         // No fixture movement or healing; guard must survive the completed thrust.
         if(!p.onGround())return;
-        if(p.getHealth()<data.getFloat("flightHealthBefore"))throw new IllegalStateException("Ascent landing damaged the real survival player");
+        if(p.getHealth()<data.getFloat("flightHealthBefore")||p.getY()<156.98)throw new IllegalStateException("Ascent landing damaged the real survival player or returned down the shaft");
         p.sendSystemMessage(Component.literal("ICARUS_NATIVE_LOOT_OK world="+world+" inventory="+inventory+" total=53"));
         p.sendSystemMessage(Component.literal("ICARUS_LANDING_OK"));
         p.sendSystemMessage(Component.literal("ICARUS_CEILINGS_OK"));

@@ -21,7 +21,8 @@ class FeedbackRevisionTests(unittest.TestCase):
     def test_lift_mines_headroom_with_a_live_lease(self):
         flight = (BASE/'IcarianFlight.java').read_text()
         self.assertIn('WorldSafety.mineNaturalLeased(p,job.tool,ArtifactKind.ICARUS,at,state,job::valid)', flight)
-        self.assertLess(flight.index('!headroom(p,rise,job)'), flight.index('p.setDeltaMovement'))
+        advance = flight[flight.index('private static void advance(Flight job)'):]
+        self.assertLess(advance.index('!headroom(p,rise,job)'), advance.index('p.setDeltaMovement'))
         self.assertNotIn('.teleport(', flight)
 
     def test_alternate_paradox_clears_corner_selection_only_after_queue_acceptance(self):

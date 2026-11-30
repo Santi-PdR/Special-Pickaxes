@@ -21,7 +21,7 @@ public final class IcarianFlight {
     private static final Set<UUID> STARTING=new HashSet<>();
     private static final class Flight {
         final ServerPlayer player;final ServerLevel level;final ItemStack tool;final EquipmentLease<ItemStack> source;final Vec3 origin;final long start;final HeldSkillLease skill;
-        final boolean seekSurface;double exitY;
+        final boolean seekSurface;double exitY;Vec3 landingEdge;long exitStarted;
         Vec3 previous;long lastTick=Long.MIN_VALUE;
         Flight(ServerPlayer p,ItemStack tool,EquipmentLease<ItemStack> source){this.source=source;player=p;level=p.serverLevel();this.tool=tool;skill=HeldSkillLease.capture(tool);origin=p.position();previous=origin;start=ArtifactState.now(p);
             int surface=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,p.blockPosition().getX(),p.blockPosition().getZ());
@@ -108,6 +108,76 @@ public final class IcarianFlight {
         if(ticking)return;ticking=true;
         try{tickLanding();for(var job:List.copyOf(JOBS.values()))advance(job);}finally{ticking=false;}
     }
+    private static boolean dryExitBody(ServerPlayer p,Vec3 feet){
+        if(!WorldSafety.freeBody(p,feet))return false;
+        var box=p.getBoundingBox().move(feet.subtract(p.position()));
+        for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
+            var state=p.serverLevel().getBlockState(at);
+            if(state.is(net.minecraft.tags.BlockTags.FIRE)||state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)
+                    ||state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH))return false;
+        }return true;
+    }
+    /** Dry existing footing beside the opened shaft; never creates a platform or mines an exit. */
+    private static boolean stableEdge(ServerPlayer p,Vec3 feet){
+        var floor=BlockPos.containing(feet).below();var level=p.serverLevel();
+        if(!level.hasChunkAt(floor)||!dryExitBody(p,feet))return false;
+        var state=level.getBlockState(floor);
+        return state.getFluidState().isEmpty()&&!(state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)
+                &&state.isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)
+                &&!state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                &&!state.is(net.minecraft.world.level.block.Blocks.CACTUS)
+                &&!state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
+                &&!state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE);
+    }
+    /** Entire swept body and descent corridor must already be clear, loaded and dry. */
+    private static boolean exitCorridor(ServerPlayer p,Vec3 landing){
+        var target=new Vec3(landing.x,p.getY(),landing.z);var delta=target.subtract(p.position());
+        for(int i=0;i<=8;i++)if(!dryExitBody(p,p.position().add(delta.scale(i/8D))))return false;
+        for(double y=p.getY();y>landing.y;y-=.2)
+            if(!dryExitBody(p,new Vec3(landing.x,y,landing.z)))return false;
+        return stableEdge(p,landing);
+    }
+    private static Vec3 findSurfaceEdge(ServerPlayer p){
+        var base=p.blockPosition();var forward=p.getDirection();
+        for(var side:new net.minecraft.core.Direction[]{forward,forward.getClockWise(),forward.getCounterClockWise(),forward.getOpposite()}){
+            var next=base.relative(side);
+            for(int drop=0;drop<=4;drop++){
+                var feet=new Vec3(next.getX()+.5,base.getY()-drop,next.getZ()+.5);
+                if(stableEdge(p,feet)&&exitCorridor(p,feet))return feet;
+            }
+        }return null;
+    }
+    /** Short horizontal velocity handoff places the actor over an intact surface, not over the shaft. */
+    private static void exitToSurface(Flight job,long now){
+        var p=job.player;
+        if(job.landingEdge==null){job.landingEdge=findSurfaceEdge(p);job.exitStarted=now;}
+        var landing=job.landingEdge;
+        if(landing==null||now-job.exitStarted>24||!exitCorridor(p,landing)){
+            JOBS.remove(p.getUUID(),job);return; // Keep the independent landing guard on interrupted exits.
+        }
+        var delta=new Vec3(landing.x-p.getX(),0,landing.z-p.getZ());
+        if(delta.lengthSqr()<.0025){
+            // No horizontal inertia past the safe footing. Natural slow falling lands on it.
+            p.setDeltaMovement(0,Math.min(0,p.getDeltaMovement().y),0);p.hasImpulse=true;
+            p.connection.send(new ClientboundSetEntityMotionPacket(p));JOBS.remove(p.getUUID(),job);return;
+        }
+        var context=HeldUtilityContext.capture(p,job.tool);
+        var step=delta.normalize().scale(Math.min(.18,delta.length()));
+        var destination=p.position().add(step);
+        var swept=p.getBoundingBox().expandTowards(step);
+        var checked=new java.util.HashSet<BlockPos>();checked.add(BlockPos.containing(landing).below());
+        for(var cell:BlockPos.betweenClosed(BlockPos.containing(swept.minX,swept.minY,swept.minZ),BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ)))checked.add(cell.immutable());
+        for(var at:checked){
+            if(!WorldSafety.allowed(p,ArtifactKind.ICARUS,at)||!context.valid()||!job.valid()){
+                JOBS.remove(p.getUUID(),job);return;
+            }
+        }
+        if(!exitCorridor(p,landing)||!dryExitBody(p,destination)){JOBS.remove(p.getUUID(),job);return;}
+        job.previous=p.position();
+        p.setDeltaMovement(step.x,0,step.z);p.hasImpulse=true;p.fallDistance=0;
+        LANDING.put(p.getUUID(),new Landing(p,p.serverLevel(),now+LANDING_TIMEOUT));
+        p.connection.send(new ClientboundSetEntityMotionPacket(p));
+    }
     private static void advance(Flight job){
         var p=job.player;
         if(!job.valid()){JOBS.remove(p.getUUID(),job);return;}
@@ -116,7 +186,9 @@ public final class IcarianFlight {
         if(job.seekSurface){
             int surface=p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,p.blockPosition().getX(),p.blockPosition().getZ());
             job.exitY=Math.max(job.exitY,Math.min(job.level.getMaxBuildHeight()-2,surface+3));
-            if(p.getY()>=job.exitY-.02&&job.level.canSeeSky(p.blockPosition())){JOBS.remove(p.getUUID(),job);return;}
+            if(job.landingEdge!=null||p.getY()>=job.exitY-.02&&job.level.canSeeSky(p.blockPosition())){
+                exitToSurface(job,now);return;
+            }
         }
         double remaining=job.seekSurface?job.exitY-p.getY():MAX_RISE-(p.getY()-job.origin.y);
         double rise=Math.min(speed((int)(now-job.start)),remaining);
