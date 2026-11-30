@@ -16,7 +16,14 @@ public final class IcarusSurfaceGameTests {
     public static void ascentCrossesDeepOverburdenWithoutTheOldHeightOrTimeCaps(GameTestHelper h){
         var p=SeismicReworkGameTests.player(h,ArtifactKind.ICARUS);var level=h.getLevel();
         p.setPos(p.getX()+4096,level.getMinBuildHeight()+100,p.getZ()+4096);var base=p.blockPosition();
-        for(var at:BlockPos.betweenClosed(base.offset(-2,-1,-2),base.offset(2,72,2))){
+        // The batch layout changes the generated chunk used by this remote fixture.
+        // Clear the full sky column, not only 72 blocks: terrain above that old
+        // cutoff could silently add unrelated overburden to the exact 57-block trial.
+        int generatedAbove=0;
+        for(int y=base.getY()+73;y<level.getMaxBuildHeight();y++)
+            if(!level.getBlockState(new BlockPos(base.getX(),y,base.getZ())).isAir())generatedAbove++;
+        com.mojang.logging.LogUtils.getLogger().info("ICARUS_FIXTURE_SKY base={} generated_above_old_cutoff={}",base,generatedAbove);
+        for(var at:BlockPos.betweenClosed(base.offset(-2,-1,-2),new BlockPos(base.getX()+2,level.getMaxBuildHeight()-1,base.getZ()+2))){
             boolean floor=at.getY()<base.getY();
             boolean roof=at.getY()>=base.getY()+4&&at.getY()<=base.getY()+60&&Math.abs(at.getX()-base.getX())<=1&&Math.abs(at.getZ()-base.getZ())<=1;
             level.setBlock(at,(floor?Blocks.BEDROCK:roof?Blocks.STONE:Blocks.AIR).defaultBlockState(),2);PlayerPlacedBlocks.get(level).unmark(at);
@@ -31,7 +38,7 @@ public final class IcarusSurfaceGameTests {
                 if(IcarianFlight.active(p))p.move(MoverType.SELF,p.getDeltaMovement());
             }
             h.assertTrue(!IcarianFlight.active(p)&&p.getY()>=start+63.98,"physical ascent reaches surface plus exit clearance, past old14/32 caps");
-            h.assertTrue(ticks>32&&PickaxePouch.amount(p.getMainHandItem(),0)==57,"all57 native overburden blocks conserved during long ascent");
+            h.assertTrue(ticks>32&&PickaxePouch.amount(p.getMainHandItem(),0)==57,"all57 native overburden blocks conserved during long ascent: ticks="+ticks+" slot0="+PickaxePouch.preview(p.getMainHandItem(),0)+" amount="+PickaxePouch.amount(p.getMainHandItem(),0)+" rise="+(p.getY()-start)+" base="+base);
             h.assertTrue(level.getBlockState(base.above(60)).isAir()&&level.getBlockState(base.above(60).east()).is(Blocks.STONE),"continuous body path opened, lateral terrain retained");
             h.assertTrue(IcarianFlight.protectsFall(p),"landing guard survives completed thrust");
             IcarianFlight.stop(p);h.assertTrue(IcarianFlight.protectsFall(p),"cancel cannot strip landing safety");
