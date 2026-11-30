@@ -33,7 +33,7 @@ public final class RelicControl {
             case MODE:
                 if(copiedWorldbreaker)return false;
                 if(ArtifactInteraction.modeCount(k)<2)return false;
-                IcarianFlight.stop(p);WorkQueue.cancel(p);ArtifactInteraction.clear(p);DomainFields.stop(p);
+                IcarianFlight.stop(p);ExodiumJudgment.stop(p);WorkQueue.cancel(p);ArtifactInteraction.clear(p);DomainFields.stop(p);
                 ArtifactState.rotate(p,k);tool.getOrCreateTag().putInt("artifactMode",ArtifactState.mode(p,k));ArtifactInteraction.display(p,tool,k);ArtifactFeedback.message(p,"named_mode",net.minecraft.network.chat.Component.translatable("mode.specialpickaxes."+ArtifactInteraction.modeKey(k,ArtifactState.mode(p,k))));ArtifactFeedback.cue(p,"select");return true;
             case ACTIVATE:
                 if(WorkQueue.busy(p)){
@@ -46,11 +46,11 @@ public final class RelicControl {
                     if(!WorkQueue.togglePause(p))return false;
                     p.displayClientMessage(net.minecraft.network.chat.Component.translatable("status.specialpickaxes."+WorkQueue.status(p)),true);ArtifactFeedback.cue(p,"select");return true;
                 }
-                if(IcarianFlight.active(p)||DomainFields.active(p)||CompanionActions.active(p))return cancel(p,k);
+                if(IcarianFlight.active(p)||ExodiumJudgment.active(p)||DomainFields.active(p)||CompanionActions.active(p))return cancel(p,k);
                 if(!SignatureExcavation.handles(k)&&!copiedWorldbreaker&&ArtifactInteraction.regional(k,ArtifactState.mode(p,k)))return ArtifactInteraction.use(p,tool,k,false);
                 return ArtifactActions.use(p,tool,k,false);
             case ALT_SKILL:
-                if(IcarianFlight.active(p)||WorkQueue.busy(p)||ArtifactInteraction.selecting(p))return cancel(p,k);
+                if(IcarianFlight.active(p)||ExodiumJudgment.active(p)||WorkQueue.busy(p)||ArtifactInteraction.selecting(p))return cancel(p,k);
                 return ArtifactActions.useAlternate(p,tool,k);
             default:return false;
         }
@@ -60,9 +60,9 @@ public final class RelicControl {
         ArtifactFeedback.cue(p,"confirm");AbilityVfx.cast(p,ArtifactSkills.feedbackKind(p.getMainHandItem(),((ArtifactItem)p.getMainHandItem().getItem()).kind));return true;
     }
     private static boolean cancel(ServerPlayer p,ArtifactKind kind){
-        boolean active=IcarianFlight.active(p)||WorkQueue.busy(p)||DomainFields.active(p)||CompanionActions.active(p)||ArtifactInteraction.selecting(p)||DropRecall.active(p);
+        boolean active=IcarianFlight.active(p)||ExodiumJudgment.active(p)||WorkQueue.busy(p)||DomainFields.active(p)||CompanionActions.active(p)||ArtifactInteraction.selecting(p)||DropRecall.active(p);
         if(kind==ArtifactKind.MERIDIAN||kind==ArtifactKind.LODESTAR){active|=ArtifactState.anchor(p,kind,"a").isPresent();ArtifactState.clearAnchors(p,kind);ArtifactState.of(p,kind).remove("trail");}
-        IcarianFlight.stop(p);WorkQueue.cancel(p);DomainFields.stop(p);DropRecall.stop(p);SolarRupture.clearLegacyGuide(p.getMainHandItem());CompanionActions.stop(p);ArtifactInteraction.clear(p);
+        IcarianFlight.stop(p);ExodiumJudgment.stop(p);WorkQueue.cancel(p);DomainFields.stop(p);DropRecall.stop(p);SolarRupture.clearLegacyGuide(p.getMainHandItem());CompanionActions.stop(p);ArtifactInteraction.clear(p);
         if(!active)return true;
         ArtifactFeedback.cue(p,"cancel");ArtifactFeedback.message(p,"cancelled");return true;
     }

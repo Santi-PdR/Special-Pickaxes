@@ -151,6 +151,17 @@ public final class AbilityVfx {
             p.serverLevel().sendParticles(p,particle(ArtifactKind.AXIOM,true),false,at.x,at.y,at.z,1,0,0,0,0);
         }return true;
     }
+    /** A small falling star/impact, sharing the same global visual budget as all held skills. */
+    public static boolean stellarDescent(ServerPlayer p,Vec3 center,boolean impact){
+        if(!p.isAlive()||p.isRemoved()||p.position().distanceToSqr(center)>64*64)return false;
+        int count=impact?16:4;if(!BUDGET.tryReserve(p.server.getTickCount(),count))return false;
+        for(int i=0;i<count;i++){
+            double angle=i*Math.PI/8;
+            var at=impact?center.add(Math.cos(angle)*2.5,Math.sin(angle*2)*.5,Math.sin(angle)*2.5)
+                    :center.add(i%2==0?-.12:.12,i*.3,0);
+            p.serverLevel().sendParticles(p,particle(ArtifactKind.EXODIUM,true),false,at.x,at.y,at.z,1,0,.02,0,0);
+        }return true;
+    }
     /** Short slanted stellar descent, emitted only by executing meteor work. */
     public static boolean meteorImpact(ServerPlayer p,net.minecraft.core.BlockPos center){
         if(!p.isAlive()||p.isRemoved()||!p.serverLevel().hasChunkAt(center)||p.distanceToSqr(Vec3.atCenterOf(center))>64*64)return false;
