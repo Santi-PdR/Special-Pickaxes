@@ -13,6 +13,14 @@ import java.util.*;
 public final class ArtifactActions {
     private ArtifactActions() {}
     private static final Set<UUID> ACTIVATING=new HashSet<>();
+    /** Freeze the redesigned activation intent before the outer permission callback.
+     * Native Iridium/Strata keep their protected original entry behavior. */
+    private record ActivationIntent(HeldUtilityContext context,ArtifactKind kind,int mode,Vec3 look){
+        static ActivationIntent capture(ServerPlayer p,ItemStack tool,ArtifactKind kind){
+            return SignatureExcavation.handles(kind)?new ActivationIntent(HeldUtilityContext.capture(p,tool),kind,ArtifactState.mode(p,kind),p.getLookAngle()):null;
+        }
+        boolean valid(){return context.valid()&&ArtifactState.mode(context.player(),kind)==mode&&context.player().getLookAngle().equals(look);}
+    }
     public static Optional<BlockPos> target(ServerPlayer p) {
         return targetHit(p).map(hit->hit.getBlockPos().immutable());
     }
@@ -59,8 +67,10 @@ public final class ArtifactActions {
     }
     private static boolean activateAlternate(ServerPlayer p,ItemStack tool,ArtifactKind kind){
         if(!kind.playable()||p.getMainHandItem()!=tool||tool.isEmpty()
-                ||!(tool.getItem() instanceof ArtifactItem item)||item.kind!=kind
-                ||!WorldSafety.allowed(p,kind,p.blockPosition())||p.getMainHandItem()!=tool||tool.isEmpty())return false;
+                ||!(tool.getItem() instanceof ArtifactItem item)||item.kind!=kind)return false;
+        var intent=ActivationIntent.capture(p,tool,kind);
+        if(intent!=null&&!intent.valid())return false;
+        if(!WorldSafety.allowed(p,kind,p.blockPosition())||p.getMainHandItem()!=tool||tool.isEmpty()||intent!=null&&!intent.valid())return false;
         var data=ArtifactState.of(p,kind);long now=ArtifactState.now(p),ready=data.getLong("alternateReady");
         int cooldown=Math.max(40,ArtifactConfig.COOLDOWN.get()*4);
         if(PersistedCooldown.active(now,ready,cooldown)){ArtifactFeedback.message(p,"alternate_cooldown",Math.max(1,(ready-now+19)/20));return false;}
@@ -73,8 +83,11 @@ public final class ArtifactActions {
     }
     private static boolean activate(ServerPlayer p,ItemStack tool,ArtifactKind kind,boolean secondary){
         if(!kind.playable()||p.getMainHandItem()!=tool||tool.isEmpty())return false;
+        if(SignatureExcavation.handles(kind)&&(!(tool.getItem() instanceof ArtifactItem item)||item.kind!=kind))return false;
         if(secondary && WorkQueue.busy(p)) { WorkQueue.cancel(p);ArtifactFeedback.message(p,"cancelled");return true; }
-        if(!WorldSafety.allowed(p,kind,p.blockPosition())||tool.isEmpty()||p.getMainHandItem()!=tool)return false;
+        var intent=ActivationIntent.capture(p,tool,kind);
+        if(intent!=null&&!intent.valid())return false;
+        if(!WorldSafety.allowed(p,kind,p.blockPosition())||tool.isEmpty()||p.getMainHandItem()!=tool||intent!=null&&!intent.valid())return false;
         var data=ArtifactState.of(p,kind);
         long now=ArtifactState.now(p),ready=data.getLong("ready");
         if(PersistedCooldown.active(now,ready,Math.max(10,ArtifactConfig.COOLDOWN.get()))){ArtifactFeedback.message(p,"primary_cooldown",Math.max(1,(ready-now+19)/20));ArtifactFeedback.cue(p,"error");return false;}
