@@ -21,7 +21,7 @@ FOCUS_IMAGES = {'manual-worldloom-quarry.jpg', 'worldloom-quarry-active.jpg'} | 
 
 # New secondaries must remain reviewable before historical mining gallery captures.
 CURRENT_SKILL_IMAGES = {name + '.jpg' for name in (
-    'icarus-flight', 'faultsong-quake', 'solar-renewal', 'worldloom-causeway',
+    'icarus-ascent', 'faultsong-quake', 'solar-renewal', 'worldloom-causeway',
     'paradox-reversal', 'axiom-voidstride', 'hellspec-forge', 'eventide-veil',
     'exodium-judgment', 'worldbreaker-challenge')}
 PRIORITY_IMAGES |= CURRENT_SKILL_IMAGES

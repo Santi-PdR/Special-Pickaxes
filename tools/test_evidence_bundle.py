@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from evidence_archive import extract_verified
-from evidence_bundle import EXPORT_REPORT, make_bundle
+from evidence_bundle import EXPORT_REPORT, CURRENT_SKILL_IMAGES, make_bundle
 
 
 class EvidenceBundleTests(unittest.TestCase):
@@ -41,6 +41,11 @@ class EvidenceBundleTests(unittest.TestCase):
         self.assertIn('build/client-smoke/manual-worldloom-quarry.jpg', names)
         self.assertIn('build/client-smoke/worldloom-quarry-active.jpg', names)
         self.assertIn('build/client-smoke/gallery-clean.jpg', report['omitted_images'])
+
+    def test_current_skill_images_use_real_client_capture_names(self):
+        source = pathlib.Path('tools/client_smoke.py').read_text()
+        for image in CURRENT_SKILL_IMAGES:
+            self.assertIn("'" + pathlib.Path(image).stem + ".png'", source)
 
     def test_new_secondary_capture_outlives_historical_action_review(self):
         contents = {'build/client.log': b'full native log',
