@@ -4,6 +4,8 @@
 
 Seguimiento posterior `cb2bce2`/CI46346343529 **FAIL**: al añadir tres regresiones de Exodium, falla únicamente `nativeHurtCancellationPreventsDamageWithoutRetry`. El mensaje original no distingue hits/salud/job, por lo que se amplía diagnóstico antes de modificar la habilidad o rebajar la aserción. Pared durante windup y retag de copia pasan. CI46347318904/fb7de8a (heap del harness) todavía en curso; no atribuirle el éxito anterior. No nueva publicación ni cierre de reforma.
 
+Seguimiento `542f8f7`/CI46352025004: **los670GameTests requeridos pasan**, incluido veto nativo de daño con relojexacto; después el proceso falla por OOM en cierre nativo. No es éxito global ni acredita cliente deHEAD. `369401f`/CI46353781295 divide CI en mundos/procesos de270actuales y400históricos, sin quitar tests, con conteos/miembros estrictamente validados y templates excluidos delJAR. Pendiente ejecución; el aumento3G por sí solo no arregló el cierre.
+
 Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Alba/Renacer Solar**: curación nativa y protección de portador/equipo, sin radar/minería; CI46208593699/078b2cd SUCCESS633GT, cliente `SOLAR_RENEWAL_OK health=20.0 cleansed=true protected=true terrain=intact`.
 - **Worldloom/Calzada tejida**: construcción pagada de mano secundaria, puentes/escaleras/hasta3ancho, no minería; CI46216566334/d58007b SUCCESS y regresiones en CI46216867506/2b06465 SUCCESS641GT. Cliente `WORLDLOOM_CAUSEWAY_OK placed=9 paid=9 reserve=64 obstacle=intact`.
@@ -17,7 +19,7 @@ Avances posteriores al primer bloque Ícaro/Stasis/Faultsong:
 - **Worldbreaker/Desafío del titán**: propia sin copia provoca32hostiles32bloques con target nativo y DebilidadV10s; protección personal ResistenciaIV/AbsorciónX20s. Sin cola/daño/dominio; copias siguen secundariafuente. Tests y escenaX aprobados en CI46346248750.
 - **Eventide**: fixture sin imán corregida en adbfcc5 para eliminar velocidadaleatoria inicial del drop; diagnóstico de cada condición añadido. Corrección confirmada por cliente en CI46346248750.
 
-Pendientes concretos: resolver/diagnosticar la nueva regresión de veto de daño Exodium, validar HEAD completo y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
+Pendientes concretos: validar los dos procesos de pruebas y HEAD completo y revisar calidad jugable de primarias, no sólo formas y tests. Originales Iridium/Strata y assets congelados. Sin garantías globalesFPS/TPS/compatibilidad universal ni publicación parcial.
 
 Primer bloque corregido, conservado como evidencia histórica de fe04b3e (CI46201040063 SUCCESS629GT, `/tmp/quakeclientok`):
 
