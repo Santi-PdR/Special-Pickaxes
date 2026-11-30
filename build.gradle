@@ -27,6 +27,10 @@ minecraft {
         }
         server { args '--nogui' }
         gameTestServer {
+            // The complete disposable suite retains hundreds of structure chunks and
+            // vanilla skylight snapshots until shutdown. Bound its heap explicitly;
+            // this does not set memory requirements for the shipped mod/server.
+            jvmArgs '-Xmx3G'
             workingDirectory project.file("build/gametest-${project.version}")
             property 'specialpickaxes.testConfig', 'true'
             property 'specialpickaxes.profileMining', 'true'
