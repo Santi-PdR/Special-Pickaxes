@@ -46,8 +46,14 @@ public final class ExodiumJudgmentGameTests {
         var mob=EntityType.ZOMBIE.create(h.getLevel());mob.setNoAi(true);mob.setNoGravity(true);mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET));mob.setPos(p.position().add(0,0,3));h.getLevel().addFreshEntity(mob);p.lookAt(EntityAnchorArgument.Anchor.EYES,mob.getBoundingBox().getCenter());int[] hits={0};
         java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingHurtEvent> deny=e->{if(e.getEntity()==mob){hits[0]++;e.setCanceled(true);}};
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.LivingHurtEvent.class,deny);
-        h.assertTrue(ExodiumJudgment.start(p,p.getMainHandItem()),"veto fixture mark starts");
-        h.runAfterDelay(16,()->{try{h.assertTrue(hits[0]==1&&mob.getHealth()==20&&!ExodiumJudgment.active(p),"one native cancellable hurt attempt, no forced damage/retry: hits="+hits[0]+" health="+mob.getHealth()+" active="+ExodiumJudgment.active(p)+" mob="+mob.position()+" caster="+p.position()+" frozenCaster="+DomainFields.frozen(p));}finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);mob.discard();ExodiumJudgment.stop(p);MiningObservations.forget(p);}h.succeed();});
+        long time=ArtifactState.now(p);var clock=h.getLevel().getServer().getWorldData().overworldData();
+        try{
+            h.assertTrue(ExodiumJudgment.start(p,p.getMainHandItem()),"veto fixture mark starts");
+            // This case isolates the native damage hook. Real server windup, tool change,
+            // obstacle and copy cancellation remain asynchronous tests above/below.
+            clock.setGameTime(time+ExodiumJudgment.WINDUP);ExodiumJudgment.tick();ExodiumJudgment.tick();
+            h.assertTrue(hits[0]==1&&mob.getHealth()==20&&!ExodiumJudgment.active(p),"one native cancellable hurt attempt, no forced damage/retry: hits="+hits[0]+" health="+mob.getHealth()+" active="+ExodiumJudgment.active(p));
+        }finally{clock.setGameTime(time);net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny);mob.discard();ExodiumJudgment.stop(p);MiningObservations.forget(p);}h.succeed();
     }
     @GameTest(template="empty",batch="stellar_wall",timeoutTicks=60)
     public static void wallAddedDuringWindupBlocksFinalStrike(GameTestHelper h){
