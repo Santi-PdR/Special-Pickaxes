@@ -1,3 +1,59 @@
+# Guía de la reforma 7 — en desarrollo
+
+**Esta guía describe el código de la rama, no una nueva descarga.** La reforma sigue abierta y aún no se ha publicado un JAR con todos estos cambios. El experimental dev.1 y alpha.59 son anteriores a las correcciones recientes; no contienen la salida lateral nueva de Ícaro ni todas las secundarias actuales.
+
+Minecraft **1.20.1**, Forge **47.4.10**, Java **17**. [Estado y validaciones](STATUS.md) · [Cotejo de requisitos](ACCEPTANCE-7.md). Modelos/texturas y habilidades originales de Iridium/Strata se conservan.
+
+## Controles predeterminados
+
+| Tecla | Acción |
+|---|---|
+| R | Principal; pausa/reanuda un trabajo activo. Activa/desactiva el campo Stasis. |
+| X | Secundaria; cancela primero un trabajo o vuelo activo. |
+| C | Cambia entre las variantes reales de Ícaro o Stasis. |
+| H | Activa un efecto del pico equipado en Curios; conserva la herramienta en mano. |
+| I | Guía del pico en mano, o del equipado cuando corresponde. También permite elegir la copia de Worldbreaker. |
+| G | Inventario de Curios; reservado por ese mod. |
+| Agacharse + clic derecho al aire | Bolsa de materiales del pico. |
+
+Las teclas son reasignables y la guía muestra las configuradas. Ya no se exige selección de esquinas/materiales para los picos rediseñados. La copia de Worldbreaker se elige en I, no con C.
+
+## Once identidades, secundarias distintas
+
+| Pico | Principal | Secundaria |
+|---|---|---|
+| Alba | Superficie minera amplia | Restaura y protege al portador y compañeros cercanos. |
+| Faultsong | Frente sísmico en abanico | Onda de daño, impulso y ralentización contra hostiles. |
+| Eventide | Abanico de excavación estrechado | Velo que rompe persecuciones y evita selección por IA nativa durante 20 s. |
+| Paradox | Cuña causal minera | Devuelve proyectiles hostiles entrantes; conserva la velocidad manual. |
+| Stasis/Éxtasis | Barrera fija o campo portátil | Aguja precisa de hasta 13 bloques naturales. |
+| Worldloom | Terraza descendente | Puentes/escaleras pagados con materiales de mano secundaria; agachado, ancho de 3. |
+| Ícaro | Alas ascendentes, frontales o anchas | Abre el techo y asciende físicamente hasta superficie; busca apoyo lateral seguro existente para salir. |
+| Axiom | Núcleo profundo estrecho | Salto hacia la mira por una ruta libre hasta suelo firme y seco. |
+| Exodium | Desmontaje de techo | Marca un hostil bajo la mira y ejecuta un golpe nativo tras un aviso breve. |
+| Hellspec | Corte compacto alto | Funde/cocina el contenido simple de mano secundaria mediante recetas de horno. |
+| Worldbreaker | Brecha compacta propia | Provoca/debilita hostiles y protege al portador; las copias ejecutan la secundaria del origen. |
+
+**Iridium y Strata:** conservan sus habilidades originales. Consulta I para sus controles. No se cambian para homogeneizarlos con los once rediseñados.
+
+## Curios, botín y seguridad
+
+- H concede efectos propios del origen equipado; no inicia minería, construcción ni ascenso. Las pasivas son bonificaciones/efectos. Las copias equipadas usan el perfil del origen.
+- Las habilidades mineras respetan claims, bloques colocados, contenedores, tiers, fluidos e irrompibles. Incluyen geología apropiada como arenisca/terracota y seguimiento acotado de arena/grava que caen.
+- La bolsa guarda materiales nativos compatibles del botín de habilidades: hasta 64 tipos y 262144 unidades en total. Puede desactivarse; objetos con datos especiales conservan su ruta nativa. En la bolsa, clic izquierdo retira un stack y derecho una unidad.
+- El loot abundante no pausa por sí solo el trabajo. El extractor sólo resalta drops de mena, no bloques del terreno.
+- La salida de Ícaro exige apoyo seco/estable y corredor libre al lado; no crea plataformas ni fuerza un paso por paredes o fluidos. Cancelar el impulso conserva temporalmente la protección de caída.
+- No hay HUD de equipamiento ni expansión larga con Shift. I reúne la información breve y las teclas reales.
+
+## Evidencia y límites
+
+Integración `cffb494` / [CI46537226546](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46537226546): **692 GameTests, 220 JUnit**, servidor empaquetado y cliente real con salida/aterrizaje de Ícaro arriba, 15 variantes interactivas, 30 tooltips y bolsa actualizada en pantalla. Los cambios posteriores de sincronización/controles/tarjetas breves aún requieren su propia CI.
+
+Los números de tests no equivalen a habilidades nuevas ni demuestran FPS/TPS, compatibilidad universal o que la variedad/balance percibidos estén resueltos. No se declara terminada la reforma por tener una CI verde.
+
+<details>
+<summary>Guía histórica de alpha.59 — no describe la reforma actual</summary>
+
 # Guía actual — 6.0.0-alpha.59
 
 [Descargar JAR](https://github.com/Santi-PdR/Special-Pickaxes/releases/download/test-6.0.0-alpha.59-44979192554/special-pickaxes-1.20.1-6.0.0-alpha.59.jar) · [Release](https://github.com/Santi-PdR/Special-Pickaxes/releases/tag/test-6.0.0-alpha.59-44979192554) · [Validación y límites comprobados](STATUS.md)
@@ -38,6 +94,9 @@ La interfaz dentro del juego es la referencia breve para cada pico. Modelos y te
 JAR publicado: CI `44979192554` SUCCESS, 216 JUnit / 584 GameTests / servidor y cliente real (32 escenas, 64 tooltips, H equipado, ascenso y activación/cancelación). Seguimiento sólo de tests: CI `44816553795` SUCCESS con 547 GameTests. No exige reinstalar el JAR.
 
 Es una prerelease: no equivale a probar todos los modpacks, plugins de claims o escalas de interfaz ni a certificar Windows.
+
+
+</details>
 
 <details>
 <summary>Guías históricas — habilidades, controles y entregas anteriores</summary>

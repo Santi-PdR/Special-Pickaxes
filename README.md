@@ -1,3 +1,28 @@
+# Special Pickaxes — reforma 7 en desarrollo
+
+Minecraft **1.20.1** · Forge **47.4.10** · Java **17** · Curios opcional.
+
+**No hay una nueva descarga de la reforma completa.** El código actual es posterior al experimental dev.1 y a alpha.59. Los enlaces de versiones anteriores se conservan como historial, no como JAR con las correcciones actuales.
+
+[Guía de los trece picos](docs/mining-rework/PLAYER-GUIDE.md) · [Estado y CI](docs/mining-rework/STATUS.md) · [Requisitos y límites](docs/mining-rework/ACCEPTANCE-7.md) · [Compatibilidad](docs/mining-rework/COMPATIBILITY.md)
+
+## Repertorio actual
+
+Once picos rediseñados con principales propias y secundarias distintas: restauración solar, onda sísmica contra hostiles, velo nocturno, devolución de proyectiles, aguja temporal, calzada pagada, ascenso físico, salto por ruta libre, sentencia estelar, forja portátil y desafío del titán. Worldbreaker también ejecuta las habilidades de su copia elegida en la guía.
+
+- **Ícaro:** alas ascendentes como principal; secundaria que abre techo, asciende y busca apoyo lateral seguro para salir físicamente, sin TP ni plataformas creadas.
+- **Stasis/Éxtasis:** barrera fija y campo portátil restaurados.
+- **Paradox:** cuña minera y devolución de proyectiles, sin selección de materiales ni penalización de velocidad retirada.
+- **Curios:** efectos/bonificaciones; H no inicia excavación, construcción ni ascenso.
+- **Bolsa integrada:** botín nativo compatible, retirada segura y seguimiento acotado de arena/grava. La abundancia de drops no pausa el trabajo.
+- **R** principal/pausa, **X** secundaria/cancelar, **H** activa equipada, **I** guía; **C** sólo variantes reales Ícaro/Stasis. Teclas reasignables, sin HUD añadido ni explicación larga con Shift.
+- **Arte e Iridium/Strata protegidos:** modelos/texturas y mecánicas originales se conservan.
+
+La integración `cffb494` / [CI46537226546](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46537226546) aprobó **692 GameTests, 220 JUnit, servidor y cliente real**. Los cambios posteriores requieren validación propia. Esto no acredita FPS/TPS, compatibilidad con todos los modpacks ni cierre del balance o de la revisión visual.
+
+<details>
+<summary>Publicaciones históricas hasta alpha.59 — no contienen la reforma actual</summary>
+
 # Special Pickaxes — 6.0.0-alpha.59
 
 **[Descargar JAR suelto](https://github.com/Santi-PdR/Special-Pickaxes/releases/download/test-6.0.0-alpha.59-44979192554/special-pickaxes-1.20.1-6.0.0-alpha.59.jar)** · [Release y SHA256](https://github.com/Santi-PdR/Special-Pickaxes/releases/tag/test-6.0.0-alpha.59-44979192554) · [Guía actual](docs/mining-rework/PLAYER-GUIDE.md) · [Compatibilidad](docs/mining-rework/COMPATIBILITY.md)
@@ -27,6 +52,9 @@ El seguimiento exclusivamente de pruebas [44816553795](https://github.com/Santi-
 - SHA256: `f97c0edf008003ef338f624a673bfbdea5cdde64aa77096338d7a4c4938d3c16`
 
 Estado detallado y alcance de revisión visual en [STATUS.md](docs/mining-rework/STATUS.md). Arte de terceros: se mantienen créditos y avisos; la descarga no concede una licencia adicional de redistribución.
+
+
+</details>
 
 <details>
 <summary>Historial anterior a alpha.45 — no es la guía de funcionamiento actual</summary>

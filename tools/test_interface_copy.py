@@ -18,6 +18,26 @@ class InterfaceCopyTests(unittest.TestCase):
         server = (root/'SpecialPickaxes.java').read_text()
         self.assertIn('SignatureExcavation.handles(kind)?AbilityCooldowns.alternateTicks():Math.max(100,ArtifactConfig.COOLDOWN.get()*5)', server)
 
+    def test_visible_secondary_cards_describe_the_live_distinct_actions_for_all_eleven(self):
+        tokens = {
+            'palimpsest': ('restores', 'restaura'), 'fault_choir': ('shockwave', 'onda'),
+            'eventide': ('veil', 'velo'), 'paradox_crucible': ('projectiles', 'proyectiles'),
+            'interregnum': ('13', '13'), 'worldloom': ('offhand', 'mano secundaria'),
+            'icarus': ('footing', 'apoyo'), 'hollow_axiom': ('48', '48'),
+            'exodium': ('64', '64'), 'hellspec': ('furnace', 'horno'),
+            'worldbreaker': ('weakens', 'debilita'),
+        }
+        for locale in ('en_us', 'es_es', 'es_uy'):
+            texts = self.texts(locale)
+            for identity, words in tokens.items():
+                text = texts['guide.brief.alt.' + identity]
+                self.assertIn(words[0 if locale == 'en_us' else 1], text.lower())
+                self.assertLessEqual(len(text.split()), 45, 'keep visible cards brief')
+                for retired in ('widens the', 'extends the', 'deepens the', 'amplía el', 'amplía la', 'extiende el', 'profundiza la'):
+                    self.assertNotIn(retired, text.lower(), identity)
+        manual = Path('src/main/java/io/github/santipdr/specialpickaxes/client/ArtifactManualScreen.java').read_text()
+        self.assertIn('Component.translatable("guide.brief.alt."+abilityKind.id)', manual)
+
     def texts(self, locale):
         return json.loads((LANG / (locale + '.json')).read_text())
 
