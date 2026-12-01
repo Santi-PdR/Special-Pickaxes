@@ -1,5 +1,10 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
+### Sincronización, controles y minería manual continua aprobados
+Fuente `10b8d1f11fca8028b3a58d70f2d688984c514e2a` / CI [46739493375](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46739493375) **SUCCESS**. Evidencia verificada en `/tmp/continuity-approved`: **700GT=300actuales+400históricos**, **220JUnit** sin fallos/errores/omisiones; servidor empaquetado y cliente real completos. Cuatro logs runtime pasan detector estricto, conteos revalidados contra fuente10b8d1f antes de añadir tests nuevos. Incluye eliminación deHUDobsoleto, controles preflight, once tarjetas breves de secundarias reales en3idiomas y preservación de rotura manual ante cambios propios debolsa/UI. Los cambios de encantamientos/identidad/modo/copia/datosajenos sí reinician. Originales/modelos/texturas intactos.
+
+Nuevo bloque **pendienteCI**: mantenimiento de caída lenta de guardias aéreas usa buffer40/20 en vez de refrescar por tick. Guarda de caída, expiración y física siguen activas; efectos externos másfuertes/largos/infinitos no reciben refrescos propios. TresGT nuevos comprueban60ticks con3..4callbacks y protección continua en vuelo cancelado/cola, y conservación de efectos externos. No equivale a medir ahorroTCP/FPS/TPS ni autoriza publicación/reforma final.
+
 ### Salida física de Ícaro, pasivas y tiempos aprobados
 Fuente `cffb4944a3584bf945414f85d7fdc422b44b4b8d` / CI [46537226546](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46537226546) **SUCCESS**. Evidencia descargada en `/tmp/surface-final`: **692GT=292actuales+400históricos**, **220JUnit** sin fallos/errores/omisiones, servidor y cliente15variantes/30tooltips/bolsaviva completos; cuatro logs runtime pasan detector estricto. Revalidado contra conteo exacto de fuente cffb494 antes de añadir tests nuevos.
 
@@ -7,7 +12,7 @@ Fuente `cffb4944a3584bf945414f85d7fdc422b44b4b8d` / CI [46537226546](https://git
 
 Fallo anterior08a31fe/46535369705 sigue registrado: no se identifica retrospectivamente su causa. El nuevo diagnóstico de cffb494 dice generated_above_old_cutoff=0; por tanto no demuestra que el terreno superior causara aquel fallo. Aislamiento de columna sigue siendo defensivo y la aserción57 permanece estricta.
 
-Bloque actual pendienteCI: once herramientas rediseñadas dejan de sincronizar contadores delHUD retirado. Limpia diez campos propios obsoletos y conserva bolsa/datosajenos/guía/modos/cooldowns reales; Iridium/Strata retienen telemetryprevia. No es una afirmación de reducción medida deTCP ni mejoraFPS/TPS. Sin publicación ni reforma final aprobada.
+Bloque deHUD ahora incluido en10b8d1f/46739493375 aprobado: once herramientas rediseñadas dejan de sincronizar contadores delHUD retirado. Limpia diez campos propios obsoletos y conserva bolsa/datosajenos/guía/modos/cooldowns reales; Iridium/Strata retienen telemetryprevia. No es una afirmación de reducción medida deTCP ni mejoraFPS/TPS. Sin publicación ni reforma final aprobada.
 
 ### Revalidación conjunta de controles y velocidad aprobada
 Fuente `fe0a46a308e64639c951a916b9db66d7b015e5f0` / CI [46508351574](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46508351574) **SUCCESS**. Evidencia descargada y verificada en `/tmp/roster-ok`: **685GameTests (285actuales+400históricos)**, compilación y218JUnit sin fallos/errores/omisiones. Logs de ambos shards, servidor empaquetado y cliente pasan el detector estricto. Cliente real confirma15variantes interactivas/30tooltips (13picos, más Ícaro/Stasis), todas las secundarias y bolsa viva10renders20diamantes/5oro. Los modos legacy retirados ya no inflan el recorrido ni se anuncian como habilidades.

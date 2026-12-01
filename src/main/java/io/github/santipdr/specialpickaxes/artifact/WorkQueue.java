@@ -112,7 +112,7 @@ public final class WorkQueue {
             var p=job.player;
             if(!validActor(job,p)||ArtifactState.now(p)>job.deadline) { JOBS.remove(id);if(p.isAlive()&&!p.isRemoved()){ArtifactFeedback.message(p,"cancelled");ArtifactFeedback.cue(p,"cancel");}continue; }
             // Keep aerial mining safe even while the same active job is paused for confirmation, chunks, or drops.
-            if(protectsFall(p))p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,40,0,false,false,true));
+            if(protectsFall(p))LandingEffects.maintain(p);
             if(JOBS.get(id)!=job)continue;
             if(job.paused || job.region!=null&&job.region.awaiting()){ORDER.addLast(id);continue;}
             if(job.region!=null&&!job.region.loaded(p)){
@@ -195,7 +195,7 @@ public final class WorkQueue {
             if(!p.isAlive()||p.isRemoved()||p.level().dimension()!=guard.dimension||ArtifactState.now(p)>guard.expires||p.onGround()) {CORE_DRILL_GUARDS.remove(entry.getKey(),guard);continue;}
             var job=JOBS.get(entry.getKey());
             if(job!=null&&job.kind==ArtifactKind.WORLDBREAKER&&descentProgram(job.region))guard.expires=ArtifactState.now(p)+CORE_DRILL_LANDING_GRACE;
-            p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,40,0,false,false,true));
+            LandingEffects.maintain(p);
             if(CORE_DRILL_GUARDS.get(entry.getKey())==guard&&job==null&&p.tickCount%10==0)RelicEffects.emit(p,ArtifactKind.WORLDBREAKER,"fall_guard",p.position());
         }
     }

@@ -43,7 +43,7 @@ public final class IcarianFlight {
             var p=guard.player();
             if(!protectsFall(p)||!active(p)&&p.onGround()){LANDING.remove(p.getUUID(),guard);continue;}
             p.fallDistance=0;
-            p.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,40,0,false,false,true));
+            LandingEffects.maintain(p);
         }
     }
     private static boolean caster(ServerPlayer p,ItemStack tool){
