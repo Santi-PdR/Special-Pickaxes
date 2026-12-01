@@ -137,6 +137,26 @@ public final class ArtifactItem extends PickaxeItem {
     @Override public boolean shouldCauseReequipAnimation(ItemStack oldStack,ItemStack newStack,boolean slotChanged){
         return slotChanged||oldStack.getItem()!=newStack.getItem();
     }
+    private static final java.util.Set<String> NON_MINING_FIELDS=java.util.Set.of(
+            "Damage","materialPouchV1","materialPouchEnabled","artifactActivationCost","artifactCooldown",
+            "artifactCharge","artifactModeName","artifactStatus","artifactProgress","artifactWork","artifactMemory",
+            "hudPrimary","hudAlternate","hudAlternateMax","hudStatus","hudPauseReason","hudCompleted","hudRecall","hudDomain",
+            "surveyGuidePos","surveyGuideUntil","surveyGuideDimension","surveyGuideOre","surveyGuideOwner");
+    /** Ability loot/progress sync must not repeatedly restart a manual break beside the running job. */
+    @Override public boolean shouldCauseBlockBreakReset(ItemStack oldStack,ItemStack newStack){
+        if(!SignatureExcavation.handles(kind))return super.shouldCauseBlockBreakReset(oldStack,newStack);
+        if(oldStack.isEmpty()||newStack.isEmpty()||oldStack.getItem()!=this||newStack.getItem()!=this)return true;
+        var before=oldStack.getTag();var after=newStack.getTag();
+        // Compare foreign/gameplay keys in place. In particular, do not copy or
+        // deserialize the potentially full pouch merely to ignore its display/storage update.
+        if(before!=null)for(String key:before.getAllKeys()){
+            if(NON_MINING_FIELDS.contains(key))continue;
+            if(after==null||!java.util.Objects.equals(before.get(key),after.get(key)))return true;
+        }
+        if(after!=null)for(String key:after.getAllKeys())
+            if(!NON_MINING_FIELDS.contains(key)&&(before==null||!before.contains(key)))return true;
+        return false;
+    }
     @Override public boolean isFoil(ItemStack stack) { return false; }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag) {
         boolean expanded=net.minecraftforge.fml.loading.FMLEnvironment.dist==net.minecraftforge.api.distmarker.Dist.CLIENT

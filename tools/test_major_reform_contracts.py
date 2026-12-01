@@ -8,6 +8,20 @@ ROOT = Path(__file__).resolve().parents[1]
 LANG = ROOT / 'src/main/resources/assets/specialpickaxes/lang'
 
 class MajorReformContracts(unittest.TestCase):
+    def test_manual_break_continuity_ignores_only_owned_non_gameplay_metadata(self):
+        source = (ROOT/'src/main/java/io/github/santipdr/specialpickaxes/artifact/ArtifactItem.java').read_text()
+        fields = source[source.index('NON_MINING_FIELDS='):source.index('/** Ability loot/progress sync')]
+        for expected in ('"materialPouchV1"', '"artifactProgress"', '"artifactStatus"'):
+            self.assertIn(expected, fields)
+        for protected in ('"Enchantments"', '"controlIdentity"', '"copiedSkill"', '"copiedMode"', '"artifactMode"'):
+            self.assertNotIn(protected, fields)
+        method = source[source.index('boolean shouldCauseBlockBreakReset'):source.index('@Override public boolean isFoil')]
+        self.assertIn('!SignatureExcavation.handles(kind)', method)
+        self.assertIn('super.shouldCauseBlockBreakReset(oldStack,newStack)', method)
+        self.assertNotIn('.copy()', method)
+        self.assertNotIn('serializeNBT', method)
+        self.assertNotIn('PickaxePouch.', method)
+
     def test_retired_hud_fields_are_not_rewritten_for_redesigned_tools(self):
         item = (ROOT/'src/main/java/io/github/santipdr/specialpickaxes/artifact/ArtifactItem.java').read_text()
         start = item.index('if(SignatureExcavation.handles(kind)){', item.index('void inventoryTick'))
