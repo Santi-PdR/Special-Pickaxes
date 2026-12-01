@@ -58,13 +58,13 @@ public final class LandingRefreshGameTests {
     @GameTest(template="empty",batch="landing_refresh_foreign")
     public static void foreignStrongerLongerAndInfiniteSlowFallingStayUntouchedByLandingSupport(GameTestHelper h){
         for(var external:java.util.List.of(new MobEffectInstance(MobEffects.SLOW_FALLING,1200,0),new MobEffectInstance(MobEffects.SLOW_FALLING,10,2),new MobEffectInstance(MobEffects.SLOW_FALLING,-1,0))){
-            var p=airborne(h);p.addEffect(external);var before=p.getEffect(MobEffects.SLOW_FALLING);int[] calls={0};
+            var p=airborne(h);p.addEffect(external);var before=p.getEffect(MobEffects.SLOW_FALLING);int duration=before.getDuration(),amplifier=before.getAmplifier();int[] calls={0};
             Consumer<MobEffectEvent.Added> count=e->{if(e.getEntity()==p&&e.getEffectInstance().getEffect()==MobEffects.SLOW_FALLING)calls[0]++;};
             MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL,false,MobEffectEvent.Added.class,count);
             try{
                 h.assertTrue(IcarianFlight.start(p,p.getMainHandItem()),"flight starts with external falling support");IcarianFlight.tick();IcarianFlight.stop(p);
                 for(int tick=0;tick<10;tick++)IcarianFlight.tick();
-                h.assertTrue(calls[0]==0&&p.getEffect(MobEffects.SLOW_FALLING)==before&&before.getDuration()==external.getDuration()&&before.getAmplifier()==external.getAmplifier(),"guard never refreshes/replaces a stronger, long or infinite foreign effect");
+                h.assertTrue(calls[0]==0&&p.getEffect(MobEffects.SLOW_FALLING)==before&&before.getDuration()==duration&&before.getAmplifier()==amplifier,"guard never refreshes/replaces a stronger, long or infinite foreign effect");
             }finally{MinecraftForge.EVENT_BUS.unregister(count);IcarianFlight.forget(p);MiningObservations.forget(p);}
         }h.succeed();
     }
