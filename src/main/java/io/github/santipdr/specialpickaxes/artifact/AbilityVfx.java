@@ -35,9 +35,10 @@ public final class AbilityVfx {
         var center=player.position().add(player.getLookAngle().multiply(1,0,1).normalize().scale(1.5)).add(0,.25,0);
         var shape=AbilityBurstShape.Shape.valueOf(kind.name());
         var frame=AbilityBurstShape.yawFrame(player.getLookAngle());
+        var signature=particle(kind,alternate);
         for(int i=0;i<AbilityBurstShape.COUNT;i++){
             var point=center.add(frame.orient(alternate?AbilityBurstShape.alternateOffset(shape,i):AbilityBurstShape.offset(shape,i)));
-            player.serverLevel().sendParticles(player,particle(kind,alternate),false,point.x,
+            player.serverLevel().sendParticles(player,signature,false,point.x,
                     point.y,point.z,1,0,.015,0,0);
         }
         return true;
@@ -54,9 +55,10 @@ public final class AbilityVfx {
         Vec3 toward=player.getEyePosition().subtract(center).normalize();center=center.add(toward.scale(.6));
         var shape=AbilityBurstShape.Shape.valueOf(kind.name());
         var frame=AbilityBurstShape.yawFrame(toward);
+        var signature=particle(kind,complete);
         for(int i=0;i<count;i++){
             var point=center.add(frame.orient(RelicWorkShape.point(shape,i,complete)));
-            level.sendParticles(player,particle(kind,complete),false,point.x,point.y,point.z,1,0,0,0,0);
+            level.sendParticles(player,signature,false,point.x,point.y,point.z,1,0,0,0,0);
         }
         return true;
     }

@@ -22,6 +22,19 @@ class SignatureParticlesTest(unittest.TestCase):
         self.assertIn('public static List<Vec3> points(', source)
         self.assertIn('public static Vec3 orient(', source)
 
+    def test_live_bursts_resolve_registry_once_after_budget_acceptance(self):
+        source=(ROOT/'src/main/java/io/github/santipdr/specialpickaxes/artifact/AbilityVfx.java').read_text()
+        for start,end,variant in (
+                ('public static boolean cast(ServerPlayer player,ArtifactKind kind,boolean alternate)',
+                 '/** Invoked only', 'alternate'),
+                ('public static boolean excavation(', '/** Two animated', 'complete')):
+            body=source[source.index(start):source.index(end,source.index(start))]
+            lookup=f'var signature=particle(kind,{variant});'
+            self.assertEqual(1,body.count(f'particle(kind,{variant})'))
+            self.assertLess(body.index('BUDGET.tryReserve('),body.index(lookup))
+            self.assertLess(body.index(lookup),body.index('for(int i='))
+            self.assertIn('sendParticles(player,signature,false,point.x,',body)
+
     def test_every_relic_has_four_existing_distinct_frames(self):
         all_hashes=set()
         for kind in KINDS+[k+'_alternate' for k in KINDS]:
