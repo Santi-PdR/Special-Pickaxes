@@ -12,8 +12,14 @@ public final class RelicControl {
         var k=item.kind;var tool=p.getMainHandItem();
         boolean copiedWorldbreaker=k==ArtifactKind.WORLDBREAKER&&tool.hasTag()&&tool.getTag().contains("copiedSkill");
         if(action==Action.CANCEL)return cancel(p,k);
-        // A retired mode request must not cancel a running skill or throttle the next real input.
-        if(action==Action.MODE&&SignatureExcavation.handles(k)&&!ArtifactInteraction.hasLiveModes(k))return false;
+        // Inapplicable legacy inputs must not starve a real key pressed in the same tick.
+        // Keep the protected originals' existing ordering and throttle behavior.
+        if(SignatureExcavation.handles(k)){
+            if(action==Action.SELECT||action==Action.CURIO_ACTIVATE)return false;
+            if(action==Action.MODE&&!ArtifactInteraction.hasLiveModes(k))return false;
+            if(action==Action.CONFIRM&&!WorkQueue.status(p).equals("ready"))return false;
+            if(action==Action.PAUSE&&(!WorkQueue.busy(p)||WorkQueue.status(p).equals("ready")))return false;
+        }
         // Bound packet spam without preventing an emergency cancellation.
         var data=ArtifactState.of(p,k);long now=ArtifactState.now(p);
         if(data.contains("inputTick")&&InputThrottle.recent(now,data.getLong("inputTick"),2))return false;data.putLong("inputTick",now);

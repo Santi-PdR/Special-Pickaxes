@@ -3,6 +3,15 @@ import unittest
 
 ROOT = pathlib.Path('src/main/java/io/github/santipdr/specialpickaxes')
 class CuriosActiveControls(unittest.TestCase):
+    def test_redesigned_held_control_preflight_precedes_input_throttle(self):
+        source = (ROOT/'artifact/RelicControl.java').read_text()
+        start = source.index('if(SignatureExcavation.handles(k)){')
+        end = source.index('// Bound packet spam', start)
+        for check in ('action==Action.SELECT', 'action==Action.CURIO_ACTIVATE', 'action==Action.CONFIRM', 'action==Action.PAUSE'):
+            self.assertIn(check, source[start:end])
+        self.assertLess(end, source.index('data.putLong("inputTick",now)'))
+        self.assertLess(source.index('if(action==Action.CANCEL)'), start)
+
     def test_native_passives_and_copies_share_live_slot_boundaries_except_protected_originals(self):
         server = (ROOT/'SpecialPickaxes.java').read_text()
         self.assertIn('CuriosPassiveDispatch.tick(player,equipped.stack(),()->CuriosCompat.pickInSlotFresh(player,equipped.slot()))', server)
