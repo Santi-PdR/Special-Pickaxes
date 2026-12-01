@@ -1639,7 +1639,7 @@ public final class PickaxeGameTests {
         var p=player(h,ArtifactKind.EVENTIDE);var tool=p.getMainHandItem();p.tickCount=20;var state=ArtifactState.of(p,ArtifactKind.EVENTIDE);long now=ArtifactState.now(p);
         state.putLong("ready",now+8);state.putLong("alternateReady",now+35);
         ((ArtifactItem)tool.getItem()).inventoryTick(tool,h.getLevel(),p,0,true);
-        var tag=tool.getTag();h.assertTrue(tag.getInt("hudPrimary")==8&&tag.getInt("hudAlternate")==35&&tag.getString("hudStatus").equals("idle"),"dual cooldowns and actual queue status are copied from server state");finish(h,p);
+        var tag=tool.getTag();h.assertTrue(!tag.contains("hudPrimary")&&!tag.contains("hudAlternate")&&!tag.contains("hudStatus")&&state.getLong("ready")==now+8&&state.getLong("alternateReady")==now+35,"retired HUD is not synchronized; authoritative cooldown state remains server-owned and unchanged");finish(h,p);
     }
 
     private static ServerPlayer wideRoadFixture(GameTestHelper h,boolean stairs,boolean descend){

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 public final class ArtifactItem extends PickaxeItem {
+    private static final List<String> RETIRED_HUD_FIELDS=List.of("hudPrimary","hudAlternate","hudAlternateMax","hudStatus","hudPauseReason","hudCompleted","hudRecall","hudDomain","artifactWork","artifactMemory");
     public final ArtifactKind kind;
     public ArtifactItem(ArtifactKind kind) {
         super(SpecialPickaxes.TIER,1,-2.4F,new Item.Properties().fireResistant().rarity(kind==ArtifactKind.WORLDBREAKER||kind==ArtifactKind.INTERREGNUM||kind==ArtifactKind.ATLAS||kind==ArtifactKind.CHRONICLE||kind==ArtifactKind.TESSELLATOR||kind==ArtifactKind.EXODIUM||kind==ArtifactKind.IRIDIUM||kind==ArtifactKind.HELLSPEC?Rarity.EPIC:Rarity.RARE));this.kind=kind;
@@ -112,14 +113,22 @@ public final class ArtifactItem extends PickaxeItem {
             if(p.tickCount%100==0)ArtifactState.prune(p,kind);
             // Vanilla inventory synchronization carries the display data; client never authorizes work.
             var tag=tool.getOrCreateTag();tag.putInt("artifactActivationCost",EnchantmentScaling.activationCost(tool,kind));tag.remove("artifactCharge");tag.putInt("artifactCooldown",ArtifactConfig.COOLDOWN.get());
-            tag.putInt("artifactMode",ArtifactState.mode(p,kind));tag.putInt("artifactWork",WorkQueue.remaining(p));
-            var abilityState=ArtifactState.of(p,kind);long now=ArtifactState.now(p);
-            tag.putInt("hudPrimary",PersistedCooldown.remaining(now,abilityState.getLong("ready"),Math.max(10,ArtifactConfig.COOLDOWN.get())));
-            tag.putInt("hudAlternate",PersistedCooldown.remaining(now,abilityState.getLong("alternateReady"),AbilityCooldowns.alternateTicks()));
-            tag.putInt("hudAlternateMax",AbilityCooldowns.alternateTicks());
-            tag.putString("hudStatus",WorkQueue.status(p));tag.putString("hudPauseReason",WorkQueue.pauseReason(p));tag.putInt("hudCompleted",WorkQueue.completed(p));
-            tag.putInt("hudRecall",DropRecall.remaining(p));tag.putBoolean("hudDomain",DomainFields.active(p));
-            tag.putInt("artifactMemory",ArtifactState.of(p,kind).getList("memory",net.minecraft.nbt.Tag.TAG_COMPOUND).size());
+            tag.putInt("artifactMode",ArtifactState.mode(p,kind));
+            if(SignatureExcavation.handles(kind)){
+                // The shipped client has no HUD consumer. Do not dirty/synchronize
+                // the whole tool (including its pouch) just to count down retired UI.
+                RETIRED_HUD_FIELDS.forEach(tag::remove);
+            }else{
+                // Protected originals retain their existing telemetry path.
+                tag.putInt("artifactWork",WorkQueue.remaining(p));
+                var abilityState=ArtifactState.of(p,kind);long now=ArtifactState.now(p);
+                tag.putInt("hudPrimary",PersistedCooldown.remaining(now,abilityState.getLong("ready"),Math.max(10,ArtifactConfig.COOLDOWN.get())));
+                tag.putInt("hudAlternate",PersistedCooldown.remaining(now,abilityState.getLong("alternateReady"),AbilityCooldowns.alternateTicks()));
+                tag.putInt("hudAlternateMax",AbilityCooldowns.alternateTicks());
+                tag.putString("hudStatus",WorkQueue.status(p));tag.putString("hudPauseReason",WorkQueue.pauseReason(p));tag.putInt("hudCompleted",WorkQueue.completed(p));
+                tag.putInt("hudRecall",DropRecall.remaining(p));tag.putBoolean("hudDomain",DomainFields.active(p));
+                tag.putInt("artifactMemory",ArtifactState.of(p,kind).getList("memory",net.minecraft.nbt.Tag.TAG_COMPOUND).size());
+            }
             SolarRupture.clearLegacyGuide(tool);
             ArtifactInteraction.display(p,tool,kind);
         }

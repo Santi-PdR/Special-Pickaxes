@@ -8,6 +8,17 @@ ROOT = Path(__file__).resolve().parents[1]
 LANG = ROOT / 'src/main/resources/assets/specialpickaxes/lang'
 
 class MajorReformContracts(unittest.TestCase):
+    def test_retired_hud_fields_are_not_rewritten_for_redesigned_tools(self):
+        item = (ROOT/'src/main/java/io/github/santipdr/specialpickaxes/artifact/ArtifactItem.java').read_text()
+        start = item.index('if(SignatureExcavation.handles(kind)){', item.index('void inventoryTick'))
+        end = item.index('}else{', start)
+        self.assertIn('RETIRED_HUD_FIELDS.forEach(tag::remove)', item[start:end])
+        self.assertNotIn('putInt("hud', item[start:end])
+        self.assertIn('tag.putInt("hudPrimary"', item[end:])
+        self.assertIn('tag.putInt("artifactActivationCost"', item)
+        self.assertIn('tag.putInt("artifactCooldown"', item)
+        self.assertIn('ArtifactInteraction.display(p,tool,kind)', item)
+
     def test_approved_item_art_and_protected_mechanics_are_byte_identical(self):
         frozen = json.loads((ROOT/'docs/mining-rework/REFORM-6-FROZEN.json').read_text())
         for name, digest in frozen['sha256'].items():
