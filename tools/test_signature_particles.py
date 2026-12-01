@@ -10,6 +10,18 @@ ASSETS=ROOT/'src/main/resources/assets/specialpickaxes'
 KINDS='palimpsest choir eventide crucible interregnum worldloom icarus axiom worldbreaker exodium iridium hellspec seam_ripper'.split()
 
 class SignatureParticlesTest(unittest.TestCase):
+    def test_redesigned_casts_skip_only_the_retired_signature_emitter(self):
+        base=ROOT/'src/main/java/io/github/santipdr/specialpickaxes/artifact'
+        source=(base/'MiningSignature.java').read_text()
+        emit=source[source.index('public static void emit('):]
+        gate=emit.index('if(SignatureExcavation.handles(kind))return;')
+        for expensive in ('new DustParticleOptions', 'points(kind,', 'ArtifactFeedback.nearbyWardPulse'):
+            self.assertLess(gate, emit.index(expensive))
+        actions=(base/'ArtifactActions.java').read_text()
+        self.assertIn('AbilityVfx.cast(', actions)
+        self.assertIn('public static List<Vec3> points(', source)
+        self.assertIn('public static Vec3 orient(', source)
+
     def test_every_relic_has_four_existing_distinct_frames(self):
         all_hashes=set()
         for kind in KINDS+[k+'_alternate' for k in KINDS]:

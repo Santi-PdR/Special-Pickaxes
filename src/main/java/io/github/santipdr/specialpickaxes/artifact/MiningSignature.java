@@ -52,6 +52,10 @@ public final class MiningSignature {
         return right.scale(local.x).add(0,local.y,0).add(forward.scale(local.z));
     }
     public static void emit(ServerPlayer player,ArtifactKind kind){
+        // Redesigned casts use AbilityVfx. This old path only reaches retired(),
+        // so do not allocate/sort an audience or spend aura allowance on no output.
+        // Keep the protected original sources on their historical path.
+        if(SignatureExcavation.handles(kind))return;
         int rgb=kind.color;
         var dust=new DustParticleOptions(new Vector3f(((rgb>>16)&255)/255F,((rgb>>8)&255)/255F,(rgb&255)/255F),.65F);
         var look=player.getLookAngle();var origin=player.position().add(0,.65,0).add(orient(new Vec3(0,0,.75),look));
