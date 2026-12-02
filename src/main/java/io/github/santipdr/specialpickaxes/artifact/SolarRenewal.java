@@ -27,8 +27,9 @@ public final class SolarRenewal {
             for(var friend:friends){
                 if(!context.valid())return true;
                 if(!eligible(context,friend))continue;
+                var position=friend.position();
                 if(!WorldSafety.allowed(player,ArtifactKind.PALIMPSEST,friend.blockPosition())||!context.valid())continue;
-                if(eligible(context,friend)&&!restore(context,friend))return true;
+                if(friend.position().equals(position)&&eligible(context,friend)&&!restore(context,friend))return true;
             }
             if(!context.valid())return true;
             SolarRupture.clearLegacyGuide(tool);
@@ -43,21 +44,22 @@ public final class SolarRenewal {
     }
     private static boolean restore(HeldUtilityContext context,ServerPlayer target){
         if(!context.valid()||!eligible(context,target))return false;
+        var position=target.position();
         // Native healing and effect removal preserve Forge vetoes and modded health limits.
         target.heal(Math.max(0,target.getMaxHealth()-target.getHealth()));
-        if(!context.valid()||!eligible(context,target))return false;
+        if(!context.valid()||!eligible(context,target)||!target.position().equals(position))return false;
         target.removeEffect(MobEffects.POISON);
-        if(!context.valid()||!eligible(context,target))return false;
+        if(!context.valid()||!eligible(context,target)||!target.position().equals(position))return false;
         target.removeEffect(MobEffects.WITHER);
-        if(!context.valid()||!eligible(context,target))return false;
+        if(!context.valid()||!eligible(context,target)||!target.position().equals(position))return false;
         target.clearFire();
         for(var effect:java.util.List.of(
                 new MobEffectInstance(MobEffects.ABSORPTION,600,3,false,true,true),
                 new MobEffectInstance(MobEffects.REGENERATION,200,3,false,true,true),
                 new MobEffectInstance(MobEffects.FIRE_RESISTANCE,600,0,false,true,true))){
-            if(!context.valid()||!eligible(context,target))return false;
+            if(!context.valid()||!eligible(context,target)||!target.position().equals(position))return false;
             target.addEffect(effect,context.player());
         }
-        return context.valid();
+        return context.valid()&&eligible(context,target)&&target.position().equals(position);
     }
 }

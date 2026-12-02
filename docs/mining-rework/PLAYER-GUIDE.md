@@ -47,7 +47,7 @@ Las teclas son reasignables y la guía muestra las configuradas. Ya no se exige 
 
 ## Evidencia y límites
 
-Integración `cffb494` / [CI46537226546](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46537226546): **692 GameTests, 220 JUnit**, servidor empaquetado y cliente real con salida/aterrizaje de Ícaro arriba, 15 variantes interactivas, 30 tooltips y bolsa actualizada en pantalla. Los cambios posteriores de sincronización/controles/tarjetas breves aún requieren su propia CI.
+Integración `b63ebd0` / [CI46789118021](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46789118021): **704 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro arriba, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, guardias aéreas, botín encantado de once fuentes y equivalencia de plantillas. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.
 
 Los números de tests no equivalen a habilidades nuevas ni demuestran FPS/TPS, compatibilidad universal o que la variedad/balance percibidos estén resueltos. No se declara terminada la reforma por tener una CI verde.
 

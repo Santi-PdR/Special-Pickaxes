@@ -14,6 +14,10 @@ import java.util.UUID;
 public final class FaultsongQuake {
     private static final HashSet<UUID> STARTING=new HashSet<>();
     private FaultsongQuake(){}
+    private static boolean eligible(HeldUtilityContext context,Mob mob){
+        return mob.isAlive()&&!mob.isRemoved()&&mob.level()==context.level()&&!mob.isAlliedTo(context.player())
+                &&mob.distanceToSqr(context.origin())<=24*24&&EntitySelection.isHostileCandidate(mob,context.player());
+    }
     public static boolean start(ServerPlayer player,ItemStack tool){
         if(!STARTING.add(player.getUUID()))return false;
         try{
@@ -24,24 +28,24 @@ public final class FaultsongQuake {
             var level=player.serverLevel();var origin=player.position();
             // Broadphase scan and result count are both bounded; never loads remote chunks.
             var targets=EntitySelection.nearest(level,Mob.class,player.getBoundingBox().inflate(24),
-                    mob->mob.isAlive()&&!mob.isAlliedTo(player)&&EntitySelection.isHostileCandidate(mob,player)
-                            &&mob.distanceToSqr(origin)<=24*24,origin,32);
+                    mob->eligible(context,mob),origin,32);
             boolean committed=false;
             for(var mob:targets){
                 if(!context.valid())return committed;
-                if(!mob.isAlive()||mob.level()!=level||mob.isAlliedTo(player)||mob.distanceToSqr(origin)>24*24)continue;
+                if(!eligible(context,mob))continue;
+                var position=mob.position();
                 if(!WorldSafety.allowed(player,ArtifactKind.CHOIR,mob.blockPosition())||!context.valid())continue;
-                if(!mob.isAlive()||mob.level()!=level||mob.isAlliedTo(player)||mob.distanceToSqr(origin)>24*24)continue;
+                if(!eligible(context,mob)||!mob.position().equals(position))continue;
                 // A native hurt attempt may grant damage before a listener invalidates
                 // the caster. Later interruption must not make that attack free.
                 committed=true;
                 if(!mob.hurt(player.damageSources().playerAttack(player),24))continue;
                 // Damage listeners may disarm/move the caster or teleport/remove the target.
                 if(!context.valid())return committed;
-                if(!mob.isAlive()||mob.level()!=level||mob.distanceToSqr(origin)>24*24)continue;
+                if(!eligible(context,mob)||!mob.position().equals(position))continue;
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,100,4,false,true,true),player);
                 if(!context.valid())return committed;
-                if(mob.isAlive()&&mob.level()==level&&mob.distanceToSqr(origin)<=24*24){
+                if(eligible(context,mob)&&mob.position().equals(position)){
                     var away=mob.position().subtract(origin).multiply(1,0,1).normalize();
                     mob.push(away.x*.9,.65,away.z*.9);mob.hasImpulse=true;
                 }
