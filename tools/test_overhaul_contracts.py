@@ -65,6 +65,20 @@ class OverhaulContracts(unittest.TestCase):
         publication = workflow.split('- name: Publish downloadable test build', 1)[1].split('env:', 1)[0]
         self.assertIn("vars.ALLOW_PUBLIC_ASSET_REDISTRIBUTION == 'true'", publication)
 
+    def test_all_redesigned_primary_cards_and_tooltips_agree(self):
+        identities=('palimpsest','fault_choir','eventide','paradox_crucible','interregnum',
+                    'worldloom','icarus','hollow_axiom','worldbreaker','exodium','hellspec')
+        for locale in ('en_us','es_es','es_uy'):
+            texts=json.loads((ASSETS/'lang'/(locale+'.json')).read_text())
+            for identity in identities:
+                brief=texts['guide.brief.main.'+identity]
+                for prefix in ('tooltip.specialpickaxes.','tooltip.specialpickaxes.secondary.'):
+                    self.assertEqual(brief,texts[prefix+identity],(locale,identity,prefix))
+            self.assertIn('32',texts['guide.brief.main.fault_choir'])
+            self.assertNotIn('cross' if locale=='en_us' else 'cruz',texts['guide.brief.main.fault_choir'])
+            self.assertIn('32',texts['tooltip.specialpickaxes.icarus'])
+            self.assertIn('rising' if locale=='en_us' else 'ascendentes',texts['tooltip.specialpickaxes.icarus'])
+
     def test_stasis_brief_describes_restored_barrier_not_retired_primary_line(self):
         for locale in ('en_us', 'es_es', 'es_uy'):
             texts = json.loads((ASSETS / 'lang' / (locale + '.json')).read_text())
