@@ -105,3 +105,22 @@ Cero pausas por botín; todas las huellas terminadas; conservación comprobada i
 Primer ensayo no aislado bfdd413/45484474986 falló en ceroentidades próximo a jugador0 pese a cantidad guardada exacta. Origen no identificado; no presentar como duplicación productiva ni asumir definitivamente contaminación. Segundo ensayo aislado exige baseline explícito y conserva las aserciones finales; fallo histórico registrado, no filtrado.
 
 Exclusión conservadora de botín con metadata de entidad confirmada7ac57b8/CI45493428135SUCCESS:218JUnit/620GameTests/cliente32escenas64tooltips/bolsa viva10renders20/5. Nombre,persistent dataForge y subclasecustom permanecen nativos con instancia/datos/unaunidad conservados; control ordinario posterior se captura una vez. No serialización completa de entidad por drop ni garantía universal sobre capabilities/listeners. Puede aumentar entidades nativas con esos mods deliberadamente para no perder significado.186Python(1omitida),25recursos,secret-scan528localesPASS. Saturación mixta sigue1037/1037,max192,intervalo2. Rendimiento causal/balance/modpacks siguen pendientes; no publicación.
+
+## Seguimiento conjunto: sincronización, guardias y geometría (sin benchmark causal)
+
+Evidencia posterior a dev.1, no incluida en el JAR experimental publicado:
+
+| Cambio compartido | Fuente / CI aprobada | Qué comprueba y qué no |
+|---|---|---|
+| Ignorar cambios propios de bolsa/UI al decidir reinicio de minería manual; retirar diez campos deHUDsinconsumidor | 10b8d1f / 46739493375 SUCCESS700GT/220JUnit | Se preserva continuidad manual ante cambios de almacenamiento; encantamientos/identidad/modo/copia/datosajenos siguen reiniciando. No es ceroNBT ni ceroTCP. |
+| Renovación40/20 de caída lenta y omisión de geometría/audiencia de emisión retirada para once firmas | a1b1f2b / 46756926453 SUCCESS703GT/220JUnit | Protección continua en muestras60ticks con3..4callbacks; externos largos/fuertes/infinitos intactos. No es una mejora medida deTPS ni cambio de física/deadlines. |
+| Resolver registro de partícula una vez por ráfaga viva | 901865c / 46769413566 SUCCESS703GT/220JUnit | Misma variante, geometría, cantidad, destinatario y presupuesto; no reduce número de paquetes ni cambia assets. |
+| Seda/Fortuna y persistencia de bolsa en once fuentes | 0557bb2 / 46780545065 SUCCESS703GT/220JUnit | 22casos en unGT existente, exactitud tras guardar/cargar y cero duplicados en mundo. No son22mecánicas ni una medición de rendimiento. |
+
+Los cuatro logs runtime de cada una de estas fuentes se revalidaron con detector estricto. No mezclar los conteos de una fuente con las pruebas añadidas después. Hashes58recursos congelados intactos. Las rutas originalesIridium/Strata se conservan.
+
+### Plantillas relativas: equivalencia aprobada, no benchmark causal
+
+b63ebd00a3b1687ba78922c068644ce2d96949da / CI46789118021 SUCCESS704GT=304actuales+400históricos,220JUnit sin fallos/errores/omisiones, cuatro logs estrictos limpios, servidor empaquetado y cliente real completos. Evidencia descargada `/tmp/templates-approved`. Tabla132formasrelativas inmutables, acotada por11fuentes×6direcciones×2variantes; cada petición sólo traslada celdas finales en vez de generar/ordenar candidatos. Consume memoria fija a cambio de reutilización; no se denomina una caché gratuita ni reducción de asignaciones a cero: siguen existiendo lista y posiciones absolutas de cada petición. No retiene mundo/jugador/semillaabsoluta, ni crece con partidas/usuarios.
+
+UnGT nuevo compara listas ordenadas contra algoritmoanterior independiente, sin rebajar límites; marcador SIGNATURE_TEMPLATES ordered_cases=828 seeds=3 directions=6 variants=2 compatibility_sources=included. No acredita mejora deFPS/TPS, tiempo de tick completo, tráficoTCP o compatibilidaduniversal. No sustituye medir en el hardware/modpack del jugador. No cambia formas/potencia/seguridad/loot y no convierte rutas especiales deÍcaro/Stasis en firmas genéricas.
