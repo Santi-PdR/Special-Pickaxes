@@ -22,7 +22,26 @@ public final class SignatureExcavation implements WorkProgram {
         case PALIMPSEST,CHOIR,EVENTIDE,CRUCIBLE,INTERREGNUM,WORLDLOOM,ICARUS,AXIOM,EXODIUM,HELLSPEC,WORLDBREAKER->true;
         default->false;
     };}
+    private record ShapeKey(Direction facing,ArtifactKind kind,boolean alternate){}
+    // Only 11 sources x 6 directions x 2 variants. No positions, worlds, players,
+    // config or mutable cursor are retained; values are immutable relative cells.
+    private static final Map<ShapeKey,List<BlockPos>> FOOTPRINTS=createFootprints();
+    private static Map<ShapeKey,List<BlockPos>> createFootprints(){
+        var shapes=new HashMap<ShapeKey,List<BlockPos>>();
+        for(var kind:ArtifactKind.values())if(handles(kind))for(var facing:Direction.values())
+            for(boolean alternate:new boolean[]{false,true})
+                shapes.put(new ShapeKey(facing,kind,alternate),buildFootprint(BlockPos.ZERO,facing,kind,alternate));
+        return Map.copyOf(shapes);
+    }
     public static List<BlockPos> footprint(BlockPos seed,Direction facing,ArtifactKind kind,boolean alternate){
+        var offsets=FOOTPRINTS.get(new ShapeKey(facing,kind,alternate));
+        // Preserve the compatibility behavior for sources outside the redesign.
+        if(offsets==null)return buildFootprint(seed,facing,kind,alternate);
+        var result=new ArrayList<BlockPos>(offsets.size());
+        for(var offset:offsets)result.add(seed.offset(offset).immutable());
+        return List.copyOf(result);
+    }
+    private static List<BlockPos> buildFootprint(BlockPos seed,Direction facing,ArtifactKind kind,boolean alternate){
         var normal=facing;var side=normal.getAxis()==Direction.Axis.Y?Direction.EAST:normal.getClockWise();
         var up=normal.getAxis()==Direction.Axis.Y?Direction.SOUTH:Direction.UP;
         int width=switch(kind){case PALIMPSEST->4;case EVENTIDE,WORLDLOOM->5;case CHOIR->3;default->2;};
