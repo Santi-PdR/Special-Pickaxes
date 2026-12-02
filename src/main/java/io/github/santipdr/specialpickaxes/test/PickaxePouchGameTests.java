@@ -103,17 +103,31 @@ public final class PickaxePouchGameTests {
     }
 
     @GameTest(template="empty",batch="pouch_enchanted_native") public static void pouchKeepsNativeSilkAndFortuneLoot(GameTestHelper h){
-        for(boolean silk:new boolean[]{true,false}){
-            var p=SeismicReworkGameTests.player(h,ArtifactKind.EVENTIDE);var at=SeismicReworkGameTests.target(h,p);var tool=p.getMainHandItem();
-            tool.getOrCreateTag().putBoolean("materialPouchEnabled",true);
-            tool.enchant(silk?net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH:net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE,silk?1:3);
-            h.getLevel().setBlock(at,net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState(),2);
-            h.assertTrue(WorldSafety.mine(p,tool,ArtifactKind.EVENTIDE,at,h.getLevel().getBlockState(at)),"enchanted native break succeeds");
-            var out=PickaxePouch.extract(tool,0,64);
-            h.assertTrue(silk?out.is(Items.DIAMOND_ORE)&&out.getCount()==1:out.is(Items.DIAMOND)&&out.getCount()>=1&&out.getCount()<=4,"capture retains native Silk/Fortune loot, not a replacement drop table");
-            h.assertTrue(PickaxePouch.types(tool)==0&&h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(at).inflate(2)).isEmpty(),"one withdrawal exhausts captured loot without duplicate world drops");
-            WorkQueue.cancel(p);MiningObservations.forget(p);
+        int checked=0;
+        for(var kind:ArtifactKind.values()){
+            if(!SignatureExcavation.handles(kind))continue;
+            for(boolean silk:new boolean[]{true,false}){
+                var p=SeismicReworkGameTests.player(h,kind);var at=SeismicReworkGameTests.target(h,p);var tool=p.getMainHandItem();
+                try{
+                    tool.getOrCreateTag().putBoolean("materialPouchEnabled",true);
+                    tool.enchant(silk?net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH:net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE,silk?1:3);
+                    h.getLevel().setBlock(at,net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState(),2);
+                    PlayerPlacedBlocks.get(h.getLevel()).unmark(at);
+                    h.assertTrue(WorldSafety.mine(p,tool,kind,at,h.getLevel().getBlockState(at)),"enchanted native break succeeds: "+kind+" silk="+silk);
+                    // Exercise persisted storage too, not just the immediate in-memory capture.
+                    var saved=ItemStack.of(tool.save(new net.minecraft.nbt.CompoundTag()));
+                    var out=PickaxePouch.extract(saved,0,64);
+                    h.assertTrue(silk?out.is(Items.DIAMOND_ORE)&&out.getCount()==1:out.is(Items.DIAMOND)&&out.getCount()>=1&&out.getCount()<=4,"capture retains native Silk/Fortune loot: "+kind+" silk="+silk);
+                    h.assertTrue(PickaxePouch.types(saved)==0&&PickaxePouch.types(tool)==1,"loaded withdrawal exhausts only detached storage: "+kind);
+                    var original=PickaxePouch.extract(tool,0,64);
+                    h.assertTrue(ItemStack.matches(out,original),"save/load preserves exact native loot and amount: "+kind);
+                    h.assertTrue(PickaxePouch.types(tool)==0&&h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(at).inflate(2)).isEmpty(),"one withdrawal exhausts captured loot without duplicate world drops: "+kind);
+                    checked++;
+                }finally{WorkQueue.cancel(p);MiningObservations.forget(p);}
+            }
         }
+        h.assertTrue(checked==22,"both native enchantment paths checked for all eleven redesigned sources");
+        com.mojang.logging.LogUtils.getLogger().info("POUCH_ENCHANTED_ROSTER sources=11 cases={} save_load=exact world_duplicates=0",checked);
         h.succeed();
     }
 
