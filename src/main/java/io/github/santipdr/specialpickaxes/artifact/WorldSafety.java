@@ -171,7 +171,10 @@ public final class WorldSafety {
     }
     private static boolean placePaid(ServerPlayer p,ItemStack tool,ArtifactKind kind,BlockPos pos,BlockState state,boolean offhandOnly,boolean headroom) {
         var level=p.serverLevel();var origin=p.position();boolean creativeAtStart=p.isCreative();
-        if(!allowed(p,kind,pos) || p.isCreative()!=creativeAtStart || !sameActor(p,level,origin,tool,pos) || barrier(p,pos) || !(inert(state)||offhandOnly&&kind==ArtifactKind.WORLDLOOM&&BridgeDesign.allowedStair(state))
+        // A copied causeway owns this exact source/mode even inside placement callbacks.
+        // Other (including protected original) placers keep their existing contract.
+        var bridgeSkill=headroom?HeldSkillLease.capture(tool):null;
+        if(!allowed(p,kind,pos) || bridgeSkill!=null&&!bridgeSkill.valid() || p.isCreative()!=creativeAtStart || !sameActor(p,level,origin,tool,pos) || barrier(p,pos) || !(inert(state)||offhandOnly&&kind==ArtifactKind.WORLDLOOM&&BridgeDesign.allowedStair(state))
                 || (headroom||offhandOnly&&kind==ArtifactKind.WORLDLOOM&&BridgeDesign.stairMaterial(state))&&!BridgeDesign.clearance(level,pos) || !emptyForPlacement(p,pos,state) || tool.isEmpty() || p.getMainHandItem()!=tool) return false;
         int paymentSlot=-1;
         if(!p.isCreative()) {
@@ -188,7 +191,7 @@ public final class WorldSafety {
         try {
             if(!level.setBlock(pos,state,2) || ForgeEventFactory.onBlockPlace(p,snapshot,Direction.UP)
                     || p.isCreative()!=creativeAtStart || !sameActor(p,level,origin,tool,pos) || !level.hasChunkAt(pos) || level.getBlockState(pos)!=state
-                    || headroom&&!BridgeDesign.clearance(level,pos)) return false;
+                    || headroom&&(!bridgeSkill.valid()||!BridgeDesign.clearance(level,pos))) return false;
             if(!p.isCreative()) {
                 // A listener may replace/remove the payment stack. Never place for free after such a change.
                 if(p.getInventory().getItem(paymentSlot)!=payment || payment.isEmpty()

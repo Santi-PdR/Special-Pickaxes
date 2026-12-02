@@ -45,4 +45,37 @@ public final class WorldloomCausewayGameTests {
         finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);WorkQueue.cancel(p);MiningObservations.forget(p);}
         h.succeed();
     }
+    @GameTest(template="empty",batch="worldloom_causeway_callback_retag")
+    public static void copiedCausewayRetagDuringPermissionOrPlacementCannotCommit(GameTestHelper h){
+        int checked=0;
+        for(boolean placement:new boolean[]{false,true})for(boolean mode:new boolean[]{false,true}){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var first=fixture(h,p);var tool=p.getMainHandItem();
+            tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.WORLDLOOM.id);
+            tool.getOrCreateTag().putInt("copiedMode",0);
+            p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Blocks.COBBLESTONE,8));
+            h.assertTrue(ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER),"copied construction queued before mutation");
+            int[] calls={0};Runnable retag=()->{
+                calls[0]++;
+                if(mode)tool.getOrCreateTag().putInt("copiedMode",1);
+                else tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.HELLSPEC.id);
+            };
+            java.util.function.Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> claim=e->{if(!placement&&e.player==p&&e.target.equals(first))retag.run();};
+            java.util.function.Consumer<net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent> place=e->{if(placement&&e.getEntity()==p&&e.getPos().equals(first))retag.run();};
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,claim);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent.class,place);
+            try{
+                for(int n=0;n<20&&WorkQueue.busy(p);n++)WorkQueue.tick();
+                h.assertTrue(calls[0]==1&&!WorkQueue.busy(p),"exact callback boundary reached and stale copy stops");
+                h.assertTrue(h.getLevel().getBlockState(first).isAir()&&p.getOffhandItem().getCount()==8,"no placement or payment survives source/mode mutation");
+                h.assertTrue(tool.getTag().getInt("copiedMode")== (mode?1:0),"external mode mutation is not rolled back");
+                h.assertTrue(tool.getTag().getString("copiedSkill").equals(mode?ArtifactKind.WORLDLOOM.id:ArtifactKind.HELLSPEC.id),"external source mutation is not overwritten");
+                checked++;
+            }finally{
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(claim);net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(place);
+                WorkQueue.cancel(p);MiningObservations.forget(p);
+            }
+        }
+        h.assertTrue(checked==4,"source/mode changes across claim/place callbacks");h.succeed();
+    }
+
 }
