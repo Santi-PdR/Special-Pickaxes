@@ -21,6 +21,10 @@ public final class CuriosEffectActive {
             if(!p.isAlive()||p.isRemoved()||p.isSpectator()||source.isEmpty()||current.get()!=source)return false;
             var kind=WorldbreakerCuriosPassives.sourceKind(source);if(kind==null||!kind.playable())return false;
             var skill=HeldSkillLease.capture(source);var state=ArtifactState.of(p,kind);long now=ArtifactState.now(p);
+            var level=p.serverLevel();var origin=p.position();
+            boolean redesigned=kind!=ArtifactKind.IRIDIUM&&kind!=ArtifactKind.SEAM_RIPPER;
+            java.util.function.BooleanSupplier valid=()->current.get()==source&&skill.valid()&&p.isAlive()&&!p.isRemoved()
+                    &&(!redesigned||p.serverLevel()==level&&p.position().equals(origin)&&!p.isSpectator());
             if(PersistedCooldown.active(now,state.getLong("curiosEffectReady"),200))return false;
             var effects=switch(kind){
                 // Protected originals retain their previous activation profile.
@@ -38,18 +42,18 @@ public final class CuriosEffectActive {
                 case WORLDBREAKER -> java.util.List.of(buff(MobEffects.ABSORPTION,1),buff(MobEffects.DAMAGE_RESISTANCE,1));
                 default -> java.util.List.<MobEffectInstance>of();
             };
-            if(effects.isEmpty()||current.get()!=source||!skill.valid())return false;
+            if(effects.isEmpty()||!valid.getAsBoolean())return false;
             // Applying a buff invokes Forge callbacks. A callback can revoke equipment
             // after the first bonus: keep that partial benefit from becoming a free retry.
             // Protected originals retain their previous activation/cooldown ordering.
-            if(kind!=ArtifactKind.IRIDIUM&&kind!=ArtifactKind.SEAM_RIPPER)
+            if(redesigned)
                 state.putLong("curiosEffectReady",now+200);
             for(var effect:effects){
                 // Forge effect callbacks may replace equipment between bonuses.
-                if(current.get()!=source||!skill.valid()||!p.isAlive()||p.isRemoved())return false;
+                if(!valid.getAsBoolean())return false;
                 p.addEffect(effect);
             }
-            if(current.get()!=source||!skill.valid()||!p.isAlive()||p.isRemoved())return false;
+            if(!valid.getAsBoolean())return false;
             state.putLong("curiosEffectReady",now+200);return true;
         }finally{STARTING.remove(p.getUUID());}
     }

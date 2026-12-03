@@ -3,6 +3,15 @@ import unittest
 
 ROOT = pathlib.Path('src/main/java/io/github/santipdr/specialpickaxes')
 class CuriosActiveControls(unittest.TestCase):
+    def test_equipped_effect_callbacks_keep_redesigned_context_and_original_exception(self):
+        source=(ROOT/'artifact/CuriosEffectActive.java').read_text()
+        self.assertIn('boolean redesigned=kind!=ArtifactKind.IRIDIUM&&kind!=ArtifactKind.SEAM_RIPPER;',source)
+        self.assertIn('!redesigned||p.serverLevel()==level&&p.position().equals(origin)&&!p.isSpectator()',source)
+        loop=source[source.index('for(var effect:effects)'):]
+        self.assertIn('if(!valid.getAsBoolean())return false;',loop)
+        self.assertLess(source.index('if(redesigned)'),source.index('for(var effect:effects)'))
+        self.assertIn('current.get()==source&&skill.valid()',source)
+
     def test_redesigned_held_control_preflight_precedes_input_throttle(self):
         source = (ROOT/'artifact/RelicControl.java').read_text()
         start = source.index('if(SignatureExcavation.handles(k)){')

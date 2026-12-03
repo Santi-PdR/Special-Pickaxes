@@ -110,4 +110,38 @@ public final class CuriosEffectGameTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",batch="curios_all_profiles_moved_callback")
+    public static void everyRedesignedEquippedProfileStopsAfterMovedEffectCallback(GameTestHelper h){
+        int checked=0;
+        for(var sourceKind:ArtifactKind.playableValues()){
+            if(!SignatureExcavation.handles(sourceKind))continue;
+            for(boolean copy:new boolean[]{false,true}){
+                var p=player(h,copy?ArtifactKind.WORLDBREAKER:sourceKind);var at=target(h,p);var source=p.getMainHandItem();
+                if(copy)source.getOrCreateTag().putString("copiedSkill",sourceKind.id);
+                var held=new ItemStack(Items.STICK);p.setItemInHand(InteractionHand.MAIN_HAND,held);
+                var origin=p.position();var moved=origin.add(1,0,0);var motion=p.getDeltaMovement();int[] calls={0};long now=ArtifactState.now(p);
+                java.util.function.Consumer<net.minecraftforge.event.entity.living.MobEffectEvent.Added> move=e->{
+                    if(e.getEntity()==p){calls[0]++;p.setPos(moved);}
+                };
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.MobEffectEvent.Added.class,move);
+                try{
+                    h.assertTrue(!CuriosEffectActive.activate(p,source,()->source)&&calls[0]==1,"moved equipped activation stops after first callback: "+sourceKind+" copy="+copy);
+                    h.assertTrue(p.getActiveEffects().size()==1,"only already granted first effect survives");
+                    var effect=p.getActiveEffects().iterator().next();
+                    h.assertTrue(expected(sourceKind).get(effect.getEffect())==effect.getAmplifier()&&effect.getDuration()==200,"first effect remains native with intended level/duration");
+                    h.assertTrue(ArtifactState.of(p,sourceKind).getLong("curiosEffectReady")==now+200,"partial benefit retains source cooldown");
+                    h.assertTrue(p.position().equals(moved)&&p.getDeltaMovement().equals(motion),"external movement never overwritten or augmented");
+                    h.assertTrue(!WorkQueue.busy(p)&&!IcarianFlight.active(p)&&!DomainFields.active(p)&&!ExodiumJudgment.active(p)&&h.getLevel().getBlockState(at).is(Blocks.STONE),"no world work, flight or mark");
+                    h.assertTrue(p.getMainHandItem()==held&&source.getDamageValue()==0,"held item and source wear unchanged");
+                    p.setPos(origin);
+                    h.assertTrue(!CuriosEffectActive.activate(p,source,()->source)&&calls[0]==1,"restored position cannot repeat free partial bonus");
+                    checked++;
+                }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);MiningObservations.forget(p);}
+            }
+        }
+        h.assertTrue(checked==22,"all eleven native and copied equipped profiles checked");
+        com.mojang.logging.LogUtils.getLogger().info("CURIO_MOVED_CALLBACK sources=11 cases={} added_per_case=1 world_work=0",checked);
+        h.succeed();
+    }
+
 }

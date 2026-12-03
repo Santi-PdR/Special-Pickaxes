@@ -1,9 +1,14 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Copia de construcción: lease dentro de colocación, pendienteCI
+### Curios: contexto estable entre efectos, pendienteCI
+CuriosEffectActive revisado para todas las once identidades y sus copias: conserva mundo/posición/noespectador entre callbacks de cada efecto y al terminar. Antes sólo revalidaba slot/copia/vida, pudiendo completar efectos restantes tras traslado deljugador. Mantiene primerbeneficio ya concedido y cooldown200, no devuelve ni fuerza posición. Iridium/Strata (también sus perfiles copiados) conservan explícitamente validación anterior; no se alteran sus originales silenciosamente.
+
+UnGT nuevo recorre22casos (11nativos+11copias): mueve jugador dentrodeMobEffectEvent.Added, exige callbackúnico/efectonativoúnico/cooldownfuente/no reintento gratis tras restaurar posición/cero trabajos/cero impulso/terreno y manos intactos. GatePython protege excepciónoriginal y orden delcommit. Esperado708GT=308actuales+400históricos/220JUnit, pendienteJavaCI;203Python(1skip)/25recursos locales. Sin nueva habilidad ni publicación, no benchmarkFPS/TPS.
+
+### Copia de construcción: lease dentro de colocación aprobado
 WorldSafety.placePaidBridge ahora captura el origen/modo copiado antes del claim y lo revalida tras permiso y EntityPlaceEvent. Antes la cola detectaba retag sólo después de apply y podía haber colocado/pagado una celda con una copia revocada. Snapshotrollback existente restaura sólo el bloque todavía propiedad de la transacción; nunca revierte datos externos de copia ni consume pago al rechazar. Sólo ruta bridge con headroom; otros placers y originales protegidos conservan contrato.
 
-UnGTnuevo/4casos cambia origen o modo deWorldbreaker durante permiso o colocación, exige callbackexacto1, cola terminada, aire restaurado,8materialesintactos y retagexterno conservado. Esperado707GT=307actuales+400históricos/220JUnit, pendienteForge. Local202Python(1skip)/25recursos aprobados. No cambia alcance/forma/potencia ni publicaJAR.
+UnGTnuevo/4casos cambia origen o modo deWorldbreaker durante permiso o colocación, exige callbackexacto1, cola terminada, aire restaurado,8materialesintactos y retagexterno conservado. Fuente `e5d91cc360255122941290e88b8118832ae7f1c1` / CI [46811238753](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/46811238753) **SUCCESS707GT=307actuales+400históricos/220JUnit**, sin fallos/errores/omisiones. Evidencia `/tmp/bridge-approved`, cuatro logs runtime estrictos limpios, servidor empaquetado y cliente real completos. Local202Python(1skip)/25recursos aprobados. No cambia alcance/forma/potencia ni publicaJAR.
 
 ### Revisión conjunta de objetivos — aprobada en c7f1995
 Revisadas rutas vigentes de las once fuentes rediseñadas y copias: Alba/restauración, Faultsong/onda, Eventide/velo, Paradox/proyectiles, Stasis/barrera y aguja, Worldloom/construcción pagada, Ícaro/alas y vuelo físico, Axiom/ruta libre, Exodium/marca nativa, Hellspec/receta y Worldbreaker/desafío. No se sustituyen sus identidades por un excavador universal; Iridium/Strata siguen protegidos. La revisión de código no sustituye las pruebas runtime ni balance en juego.
