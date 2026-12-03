@@ -116,6 +116,7 @@ public final class CuriosEffectGameTests {
         for(var sourceKind:ArtifactKind.playableValues()){
             if(!SignatureExcavation.handles(sourceKind))continue;
             for(boolean copy:new boolean[]{false,true}){
+                if(copy&&sourceKind==ArtifactKind.WORLDBREAKER)continue; // Self-copy is intentionally invalid.
                 var p=player(h,copy?ArtifactKind.WORLDBREAKER:sourceKind);var at=target(h,p);var source=p.getMainHandItem();
                 if(copy)source.getOrCreateTag().putString("copiedSkill",sourceKind.id);
                 var held=new ItemStack(Items.STICK);p.setItemInHand(InteractionHand.MAIN_HAND,held);
@@ -139,8 +140,25 @@ public final class CuriosEffectGameTests {
                 }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(move);MiningObservations.forget(p);}
             }
         }
-        h.assertTrue(checked==22,"all eleven native and copied equipped profiles checked");
-        com.mojang.logging.LogUtils.getLogger().info("CURIO_MOVED_CALLBACK sources=11 cases={} added_per_case=1 world_work=0",checked);
+        h.assertTrue(checked==21,"eleven native and ten valid copied equipped profiles checked");
+        com.mojang.logging.LogUtils.getLogger().info("CURIO_MOVED_CALLBACK sources=11 native=11 valid_copies=10 cases={} added_per_case=1 world_work=0",checked);
+        h.succeed();
+    }
+
+    @GameTest(template="empty",batch="curios_invalid_self_copy")
+    public static void worldbreakerSelfCopyIsRejectedBeforeEffectOrCooldown(GameTestHelper h){
+        var p=player(h,ArtifactKind.WORLDBREAKER);var source=p.getMainHandItem();
+        source.getOrCreateTag().putString("copiedSkill",ArtifactKind.WORLDBREAKER.id);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));
+        int[] calls={0};
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.MobEffectEvent.Added> count=e->{if(e.getEntity()==p)calls[0]++;};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.MobEffectEvent.Added.class,count);
+        try{
+            h.assertTrue(!CuriosEffectActive.activate(p,source,()->source)&&calls[0]==0&&p.getActiveEffects().isEmpty(),"invalid self-copy rejected before native effect callbacks");
+            h.assertTrue(!ArtifactState.of(p,ArtifactKind.WORLDBREAKER).contains("curiosEffectReady")&&!WorkQueue.busy(p)&&!IcarianFlight.active(p),"invalid profile consumes no cooldown or world work");
+            source.getOrCreateTag().remove("copiedSkill");
+            h.assertTrue(CuriosEffectActive.activate(p,source,()->source)&&calls[0]==2,"native Worldbreaker still works immediately after rejecting invalid copy");
+        }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(count);MiningObservations.forget(p);}
         h.succeed();
     }
 
