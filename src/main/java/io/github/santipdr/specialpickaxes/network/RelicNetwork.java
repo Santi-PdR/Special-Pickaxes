@@ -38,7 +38,12 @@ public final class RelicNetwork {
         if(smoke)com.mojang.logging.LogUtils.getLogger().info("CLIENT_INPUT_SERVER_RESULT_{} accepted={}",intent.action(),accepted);
         return accepted;
     }
+    private static final java.util.Set<java.util.UUID> CHOOSING_COPY=new java.util.HashSet<>();
     public static boolean acceptCopy(net.minecraft.server.level.ServerPlayer p,CopyChoice choice){
+        if(!CHOOSING_COPY.add(p.getUUID()))return false;
+        try{return acceptCopyOnce(p,choice);}finally{CHOOSING_COPY.remove(p.getUUID());}
+    }
+    private static boolean acceptCopyOnce(net.minecraft.server.level.ServerPlayer p,CopyChoice choice){
         if(p.isRemoved()||!p.isAlive()||p.isSpectator())return false;
         if(choice.sequence()<=0||choice.sequence()<=SEEN.getOrDefault(p.getUUID(),0L))return false;
         SEEN.put(p.getUUID(),choice.sequence());var tool=p.getMainHandItem();

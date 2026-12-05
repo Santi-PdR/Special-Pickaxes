@@ -61,4 +61,33 @@ public final class CopiedPersistentSelectionGameTests {
         }
         h.assertTrue(checked==13,"all selectable sources");h.succeed();
     }
+    @GameTest(template="empty",batch="copy_selection_release_callback")
+    public static void stasisReleaseCallbacksCannotRedirectOrReenterSelection(GameTestHelper h){
+        for(int mutation=0;mutation<4;mutation++){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var tool=p.getMainHandItem();
+            tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.INTERREGNUM.id);tool.getOrCreateTag().putInt("copiedMode",0);
+            var id=tool.getTag().getUUID("controlIdentity");var origin=p.position();int selected=mutation;int[] calls={0};
+            h.assertTrue(DomainFields.start(p,tool,ArtifactKind.INTERREGNUM,p.blockPosition(),16,200),"copied field starts");
+            h.assertTrue(ArtifactPassives.grantCombatEffect(p,io.github.santipdr.specialpickaxes.SpecialPickaxes.DOMINION.get(),0,12),"native owned Dominion exists for release callback");
+            java.util.function.Consumer<net.minecraftforge.event.entity.living.MobEffectEvent.Remove> change=e->{
+                if(e.getEntity()!=p)return;calls[0]++;
+                h.assertTrue(!RelicNetwork.acceptCopy(p,new RelicNetwork.CopyChoice(ArtifactKind.EVENTIDE,99,id)),"release callback cannot recursively select or consume its sequence");
+                if(selected==0)p.setPos(origin.add(1,0,0));
+                else if(selected==1)tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.CHOIR.id);
+                else if(selected==2)tool.getOrCreateTag().putInt("copiedMode",1);
+            };
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.MobEffectEvent.Remove.class,change);
+            try{
+                boolean accepted=RelicNetwork.acceptCopy(p,new RelicNetwork.CopyChoice(ArtifactKind.PALIMPSEST,1,id));
+                h.assertTrue(calls[0]==1&&accepted==(mutation==3)&&!DomainFields.active(p),"one native release, outer selection commits only unchanged context");
+                if(mutation==0)h.assertTrue(p.position().equals(origin.add(1,0,0))&&tool.getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id),"external movement persists, no stale source write");
+                if(mutation==1)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.CHOIR.id),"external source persists");
+                if(mutation==2)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id)&&tool.getTag().getInt("copiedMode")==1,"external mode persists");
+                if(mutation==3)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.PALIMPSEST.id),"unchanged release commits requested source");
+                h.assertTrue(RelicNetwork.acceptCopy(p,new RelicNetwork.CopyChoice(ArtifactKind.HELLSPEC,2,id)),"reentry guard clears and rejected nested sequence99 never starves next real choice2");
+            }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(change);cleanup(p);}
+        }
+        h.succeed();
+    }
+
 }

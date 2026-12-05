@@ -8,6 +8,12 @@ LANG = Path('src/main/resources/assets/specialpickaxes/lang')
 
 
 class InterfaceCopyTests(unittest.TestCase):
+    def test_copy_selector_reentry_guard_precedes_sequence_and_releases_in_finally(self):
+        source=Path('src/main/java/io/github/santipdr/specialpickaxes/network/RelicNetwork.java').read_text()
+        method=source[source.index('public static boolean acceptCopy('):source.index('public static void chooseCopy(')]
+        self.assertLess(method.index('CHOOSING_COPY.add('),method.index('SEEN.put('))
+        self.assertIn('try{return acceptCopyOnce(p,choice);}finally{CHOOSING_COPY.remove(p.getUUID());}',method)
+
     def test_copy_selection_stops_persistent_work_but_keeps_landing_guard(self):
         source=Path('src/main/java/io/github/santipdr/specialpickaxes/network/RelicNetwork.java').read_text()
         method=source[source.index('public static boolean acceptCopy('):source.index('public static void chooseCopy(')]
