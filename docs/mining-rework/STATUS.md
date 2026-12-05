@@ -1,6 +1,14 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Última integración completa aprobada: modos, copias persistentes y cancelación
+### Última integración completa aprobada: leases de campos copiados
+
+Fuente `0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00`, CI [47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **SUCCESS, 727 GameTests (327 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/field-lease-approved`; conteos contra esa misma fuente y cuatro logs runtime estrictos limpios. Cliente real y servidor empaquetado completos. Los 58 hashes protegidos siguen idénticos.
+
+En esta misma fuente están aprobados los 21 casos nuevos de lease de campos copiados: nueve retags previos (tres campos × origen/modo/retirada), tres cambios durante el primer efecto de Stasis, seis cambios durante permisos de criaturas ya congeladas (escaneo par/mantenimiento impar), y tres controles positivos de bolsa/desgaste/NBT ajeno. Al invalidar origen/modo, pertenencia/telemetría/relocate no autorizan el campo anterior, los callbacks no pueden conceder los efectos restantes ni volver a fijar criaturas, y el siguiente tick libera el campo. Las modificaciones no semánticas del stack conservan la habilidad y los materiales. La liberación conserva el contrato existente de restauración de impulso, sin teletransportar a la captura anterior.
+
+La misma ejecución integra los 21/19 casos de cancelación del repertorio y los cambios de modo/copia aprobados en e71a98d. Sustituye pendientes de 725/726/727 hasta 0faf4ba; no convierte los conteos en mecánicas nuevas ni acredita rendimiento causal, balance completo o compatibilidad universal. La invalidación semántica añadida es sólo para campos creados con Worldbreaker; las herramientas nativas conservan la excepción explícita y los originales Iridium/Strata/DropRecall permanecen intactos. No publicación de JAR ni cierre global de reforma. Cambios documentales posteriores no se atribuyen a esta CI.
+
+### Integración anterior aprobada: modos, copias persistentes y cancelación
 
 Fuente `e71a98dc665b1d66ff4114cfc6fd3f71678421a1`, CI [47564727464](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47564727464): **SUCCESS, 723 GameTests (323 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/air-mode-approved`; conteo contra esa misma fuente y cuatro logs runtime estrictos limpios. Servidor empaquetado y cliente real completos.
 

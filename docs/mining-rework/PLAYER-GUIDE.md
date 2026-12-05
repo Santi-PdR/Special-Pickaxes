@@ -47,7 +47,7 @@ Las teclas son reasignables y la guía muestra las configuradas. Ya no se exige 
 
 ## Evidencia y límites
 
-Integración `e71a98d` / [CI47564727464](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47564727464): **723 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, botín encantado, equivalencia de plantillas y cancelaciones nativas/copiadas. Elegir origen en Worldbreaker libera la habilidad persistente anterior; cambiar modo de Ícaro detiene impulso sin retirar la protección de aterrizaje. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.
+Integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **727 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, botín encantado, equivalencia de plantillas y cancelaciones nativas/copiadas. Cambiar origen en Worldbreaker libera la habilidad persistente anterior; los campos copiados también rechazan un cambio directo de origen/modo durante callbacks. Cambiar modo de Ícaro detiene impulso sin retirar la protección de aterrizaje. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.
 
 Los números de tests no equivalen a habilidades nuevas ni demuestran FPS/TPS, compatibilidad universal o que la variedad/balance percibidos estén resueltos. No se declara terminada la reforma por tener una CI verde.
 
