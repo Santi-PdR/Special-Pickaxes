@@ -25,12 +25,12 @@ public final class DomainFields {
         }
     }
     private static final class Field {
-        final ServerPlayer owner;final ItemStack tool;final ArtifactKind kind;BlockPos center;final int radius;
+        final ServerPlayer owner;final ItemStack tool;final ArtifactKind kind;final HeldSkillLease skill;BlockPos center;final int radius;
         final int mode;
         final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
         final Map<UUID,Frozen> frozen=new HashMap<>();final Set<UUID> observed=new HashSet<>();long expires,collapsePullUntil,lastWardCueTick=-5;int gravityCharge;
         Field(ServerPlayer p,ItemStack tool,ArtifactKind kind,BlockPos center,int radius,int duration) {
-            owner=p;dimension=p.level().dimension();this.tool=tool;this.kind=kind;this.center=center;this.radius=radius;mode=kind==ArtifactKind.INTERREGNUM&&tool.getItem() instanceof ArtifactItem item&&item.kind==ArtifactKind.WORLDBREAKER
+            owner=p;dimension=p.level().dimension();this.tool=tool;this.kind=kind;skill=HeldSkillLease.capture(tool);this.center=center;this.radius=radius;mode=kind==ArtifactKind.INTERREGNUM&&tool.getItem() instanceof ArtifactItem item&&item.kind==ArtifactKind.WORLDBREAKER
                     ?Math.floorMod(tool.getOrCreateTag().getInt("copiedMode"),2):ArtifactState.mode(p,kind);expires=ArtifactState.now(p)+duration;
         }
     }
@@ -67,10 +67,10 @@ public final class DomainFields {
     }
     public static boolean relocate(ServerPlayer p,BlockPos destination){
         var field=FIELDS.get(p.getUUID());
-        if(field==null||field.kind!=ArtifactKind.INTERREGNUM||field.mode!=0
+        if(field==null||!field.skill.valid()||field.kind!=ArtifactKind.INTERREGNUM||field.mode!=0
                 ||p.getMainHandItem()!=field.tool||field.tool.isEmpty()||p.level().dimension()!=field.dimension
                 ||!WorldSafety.allowed(p,ArtifactKind.INTERREGNUM,destination)
-                ||FIELDS.get(p.getUUID())!=field||p.getMainHandItem()!=field.tool||field.tool.isEmpty()
+                ||FIELDS.get(p.getUUID())!=field||!field.skill.valid()||p.getMainHandItem()!=field.tool||field.tool.isEmpty()
                 ||p.level().dimension()!=field.dimension)return false;
         var previous=field.center;
         io.github.santipdr.specialpickaxes.network.RelicNetwork.clearStasisBoundary(p,previous,field.radius,Math.max(2,field.radius/2),field.dimension);
@@ -146,7 +146,7 @@ public final class DomainFields {
     private static void holdFrozen(net.minecraft.server.level.ServerLevel level,Field field) {
         for(var frozen:new ArrayList<>(field.frozen.values())){
             boolean allowed=pinAllowed(field.owner,field.tool,frozen,field.dimension);
-            if(FIELDS.get(field.owner.getUUID())!=field)break;
+            if(FIELDS.get(field.owner.getUUID())!=field||!field.skill.valid())break;
             if(!allowed){
                 if(field.frozen.remove(frozen.entity.getUUID(),frozen)){
                     restoreMomentum(frozen,field.dimension);removeFrozenMembership(frozen.entity.getUUID());
@@ -162,7 +162,7 @@ public final class DomainFields {
     public static void clear() { FIELDS.values().forEach(DomainFields::release);FIELDS.clear();PULSES.values().forEach(DomainFields::releasePulse);PULSES.clear();FROZEN_ENTITIES.clear(); }
     public static boolean active(ServerPlayer p){return FIELDS.containsKey(p.getUUID());}
     public static boolean contains(ServerPlayer p,BlockPos pos) {
-        var f=FIELDS.get(p.getUUID());if(f==null||p.level().dimension()!=f.dimension||p.getMainHandItem()!=f.tool||ArtifactState.now(p)>f.expires)return false;
+        var f=FIELDS.get(p.getUUID());if(f==null||!f.skill.valid()||p.level().dimension()!=f.dimension||p.getMainHandItem()!=f.tool||ArtifactState.now(p)>f.expires)return false;
         if(f.kind==ArtifactKind.INTERREGNUM&&f.mode==1){var owner=p.blockPosition();return Math.abs(pos.getX()-owner.getX())<=2&&Math.abs(pos.getY()-owner.getY())<=2&&Math.abs(pos.getZ()-owner.getZ())<=2;}
         if(f.kind==ArtifactKind.INTERREGNUM)return Math.abs(pos.getX()-f.center.getX())<=f.radius&&Math.abs(pos.getZ()-f.center.getZ())<=f.radius&&Math.abs(pos.getY()-f.center.getY())<=Math.max(2,f.radius/2);
         return f.kind==ArtifactKind.EVENTIDE&&pos.distSqr(f.center)<=f.radius*f.radius;
@@ -170,7 +170,7 @@ public final class DomainFields {
     /** Visual telemetry only. No client request can extend the authoritative field. */
     public static int remainingStasisTicks(ServerPlayer owner){
         var field=FIELDS.get(owner.getUUID());
-        if(field==null||field.kind!=ArtifactKind.INTERREGNUM||owner.getMainHandItem()!=field.tool
+        if(field==null||!field.skill.valid()||field.kind!=ArtifactKind.INTERREGNUM||owner.getMainHandItem()!=field.tool
                 ||field.tool.isEmpty()||owner.level().dimension()!=field.dimension)return 0;
         return (int)Math.max(0,Math.min(Integer.MAX_VALUE,field.expires-ArtifactState.now(owner)));
     }
@@ -221,7 +221,7 @@ public final class DomainFields {
     /** Effect callbacks may stop/replace a field or move either participant mid-handoff. */
     private static boolean fieldTickValid(Field field,Vec3 origin){
         var owner=field.owner;
-        return FIELDS.get(owner.getUUID())==field&&owner.isAlive()&&!owner.isRemoved()&&!owner.isSpectator()
+        return FIELDS.get(owner.getUUID())==field&&field.skill.valid()&&owner.isAlive()&&!owner.isRemoved()&&!owner.isSpectator()
                 &&owner.getMainHandItem()==field.tool&&!field.tool.isEmpty()
                 &&owner.level().dimension()==field.dimension&&owner.position().equals(origin)
                 &&ArtifactState.now(owner)<=field.expires;
@@ -266,7 +266,7 @@ public final class DomainFields {
             var p=f.owner;var level=p.serverLevel();var tickOrigin=p.position();
             if(FIELDS.get(p.getUUID())!=f)continue;
             if(f.kind==ArtifactKind.CRUCIBLE)f.center=p.blockPosition();
-            if(!p.isAlive() || p.isRemoved() || p.getMainHandItem()!=f.tool || f.tool.isEmpty()
+            if(!f.skill.valid() || !p.isAlive() || p.isRemoved() || p.getMainHandItem()!=f.tool || f.tool.isEmpty()
                     || p.level().dimension()!=f.dimension || ArtifactState.now(p)>f.expires || !WorldSafety.allowed(p,f.kind,f.center)) {
                 if(p.isAlive()&&!p.isRemoved()&&p.getMainHandItem()==f.tool&&p.level().dimension()==f.dimension&&ArtifactState.now(p)>f.expires){ArtifactFeedback.message(p,"released");ArtifactFeedback.cue(p,"complete");}
                 if(f.kind==ArtifactKind.INTERREGNUM)io.github.santipdr.specialpickaxes.network.RelicNetwork.clearStasisBoundary(p,f.center,f.radius,Math.max(2,f.radius/2),f.dimension);
@@ -342,7 +342,7 @@ public final class DomainFields {
                 if(processed>=targetLimit) break;
                 var checkedPosition=entity.blockPosition();
                 if(!WorldSafety.allowed(p,f.kind,checkedPosition))continue;
-                if(FIELDS.get(p.getUUID())!=f||p.serverLevel()!=level||p.getMainHandItem()!=f.tool)break;
+                if(FIELDS.get(p.getUUID())!=f||!f.skill.valid()||p.serverLevel()!=level||p.getMainHandItem()!=f.tool)break;
                 if(!entity.isAlive()||entity.level()!=level||!entity.blockPosition().equals(checkedPosition)||!eligible.test(entity))continue;
                 processed++;
                 if(f.kind==ArtifactKind.AEGIS){
@@ -354,7 +354,7 @@ public final class DomainFields {
                     var original=f.frozen.get(entity.getUUID());
                     if(original!=null){
                         boolean allowed=pinAllowed(p,f.tool,original,f.dimension);
-                        if(FIELDS.get(p.getUUID())!=f)break;
+                        if(FIELDS.get(p.getUUID())!=f||!f.skill.valid())break;
                         if(!allowed)continue;
                     }
                     if(original==null) {
