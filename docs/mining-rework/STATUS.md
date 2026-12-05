@@ -1,5 +1,15 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
+### Última integración completa aprobada: materiales, menú y formas autoradas
+Fuente `ae200e750944f03276efaba3935fb0d17d43a520` / CI [47459916224](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47459916224) **SUCCESS712GT=312actuales+400históricos/220JUnit**, sin fallos/errores/omisiones. Evidencia `/tmp/authored-approved`, conteo contra fuenteexacta y cuatro logs runtime estrictos limpios. Servidor empaquetado y cliente real completos.
+
+Marcadores en esa mismaejecución: AUTHORED_TEMPLATES ordered_cases=60 live_wings=8 live_fans=4 legacy_forms=preserved; ROSTER_MATERIAL_BOUNDARY profiles=21 accepted=84 rejected=84 world_duplicates=0; ROSTER_POUCH_MENU profiles=21 invalid_clicks=inert partial_inventory=exact full_inventory=returned equal_replacement=revoked reopen=exact. Sustituye notas pendientes de estos tres bloques; no implica712habilidades niFPS/TPS/red/balance globalacreditados. Sin nueva publicación.
+
+### Frontera de materiales del repertorio aprobada — ampliaciones posteriores separadas
+Fuente `4fe35234437112bebd12b5822523fad74fdbcaa9` / CI [47459075274](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47459075274) **SUCCESS710GT=310actuales+400históricos/220JUnit**, sin fallos/errores/omisiones. Evidencia `/tmp/materials-approved`: conteos revalidados contra fuente4fe3523 (no contra HEAD712), cuatro logs estrictos limpios, servidor empaquetado y cliente real completos. ROSTER_MATERIAL_BOUNDARY profiles=21 accepted=84 rejected=84 world_duplicates=0. Oncefuentesnativas+10copiasválidas, botínSedaexacto dearenisca/areniscaroja/terracota/terracotaroja yrechazo deagua/lava/bedrock/cofre sinmutarherramienta.
+
+Menú9e3e9f7/CI47459795641 también SUCCESS711GT/220JUnit, evidencia `/tmp/menu-roster-approved` revalidada con311actuales+400históricos y cuatro logs estrictos limpios. Integraciónposterior completa ae200e7/CI47459916224 ya aprobada abajo; la aprobación710 no se usa para acreditar cambios posteriores. No publicación ni cierre de reforma/rendimientocausal/balance.
+
 ### Curios: contexto estable entre efectos, pendienteCI
 CuriosEffectActive revisado para todas las once identidades y sus copias: conserva mundo/posición/noespectador entre callbacks de cada efecto y al terminar. Antes sólo revalidaba slot/copia/vida, pudiendo completar efectos restantes tras traslado deljugador. Mantiene primerbeneficio ya concedido y cooldown200, no devuelve ni fuerza posición. Iridium/Strata (también sus perfiles copiados) conservan explícitamente validación anterior; no se alteran sus originales silenciosamente.
 
