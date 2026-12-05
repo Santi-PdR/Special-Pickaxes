@@ -45,11 +45,19 @@ public final class RelicNetwork {
         if(!(tool.getItem() instanceof ArtifactItem item)||item.kind!=ArtifactKind.WORLDBREAKER)return false;
         if(!tool.hasTag()||!tool.getTag().hasUUID("controlIdentity")||!tool.getTag().getUUID("controlIdentity").equals(choice.toolIdentity()))return false;
         if(WorkQueue.busy(p)||ArtifactInteraction.selecting(p)){ArtifactFeedback.message(p,"copy_busy");return false;}
-        // Selecting a new Worldbreaker source must not leave a copied Iridium
-        // recall steering drops under the previous identity. Validate first: an
+        // Selecting a new Worldbreaker source must release persistent copied work.
+        // Flight stop deliberately keeps the independent landing guard. Validate first: an
         // invalid choice must not cancel an otherwise legitimate active spell.
         if(!choice.source().playable())return false;
-        DropRecall.stop(p);
+        var level=p.serverLevel();var origin=p.position();
+        boolean hadCopy=tool.getTag().contains("copiedSkill");String oldCopy=tool.getTag().getString("copiedSkill");int oldMode=tool.getTag().getInt("copiedMode");
+        DropRecall.stop(p);IcarianFlight.stop(p);ExodiumJudgment.stop(p);DomainFields.stop(p);
+        // Releasing Stasis may invoke native effect-removal callbacks. Never
+        // overwrite equipment/source or external movement changed by those hooks.
+        if(!p.isAlive()||p.isRemoved()||p.isSpectator()||p.serverLevel()!=level||!p.position().equals(origin)
+                ||p.getMainHandItem()!=tool||tool.isEmpty()||!tool.hasTag()
+                ||!tool.getTag().hasUUID("controlIdentity")||!tool.getTag().getUUID("controlIdentity").equals(choice.toolIdentity())
+                ||hadCopy!=tool.getTag().contains("copiedSkill")||!oldCopy.equals(tool.getTag().getString("copiedSkill"))||oldMode!=tool.getTag().getInt("copiedMode"))return false;
         if(choice.source()==ArtifactKind.WORLDBREAKER){
             tool.getOrCreateTag().remove("copiedSkill");tool.getOrCreateTag().remove("copiedMode");
             ArtifactFeedback.message(p,"copy_native");return true;

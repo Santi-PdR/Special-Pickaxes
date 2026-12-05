@@ -8,6 +8,17 @@ LANG = Path('src/main/resources/assets/specialpickaxes/lang')
 
 
 class InterfaceCopyTests(unittest.TestCase):
+    def test_copy_selection_stops_persistent_work_but_keeps_landing_guard(self):
+        source=Path('src/main/java/io/github/santipdr/specialpickaxes/network/RelicNetwork.java').read_text()
+        method=source[source.index('public static boolean acceptCopy('):source.index('public static void chooseCopy(')]
+        for call in ('DropRecall.stop(p)','IcarianFlight.stop(p)','ExodiumJudgment.stop(p)','DomainFields.stop(p)'):
+            self.assertIn(call,method)
+            self.assertLess(method.index(call),method.index('putString("copiedSkill"'))
+        self.assertNotIn('IcarianFlight.forget',method)
+        after=method[method.index('DomainFields.stop(p)'):]
+        for guard in ('p.getMainHandItem()!=tool','!p.position().equals(origin)','!oldCopy.equals(', 'oldMode!='):
+            self.assertIn(guard,after)
+
     def test_copy_selector_revokes_recall_only_after_validation(self):
         source=Path('src/main/java/io/github/santipdr/specialpickaxes/network/RelicNetwork.java').read_text()
         method=source[source.index('public static boolean acceptCopy('):source.index('public static void chooseCopy(')]
