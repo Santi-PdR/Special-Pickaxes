@@ -198,3 +198,8 @@ Dos GameTests nuevos: nueve casos de tres campos (Stasis/Eventide/Crucible) × t
 ### Copia invalidada durante permiso de pinning — pendiente de CI exacta
 
 Se amplía la regresión de campos copiados con seis casos: tres mutaciones semánticas en los dos caminos de Stasis (escaneo par y mantenimiento impar). Un zombi real se congela primero y luego se desplaza; un listener de AbilityUseEvent retaggea la copia al pedir permiso en su posición actual. Se exige un callback, ningún retorno a la posición de captura tras invalidar, y liberación posterior de la membresía congelada/restauración del impulso capturado sin teletransporte. El impulso restaurado pertenece a la liberación existente, no a un nuevo golpe o lanzamiento. Complementa los nueve casos de retag previo y tres callbacks de primer efecto. Esperado acumulado **726 GameTests (326 + 400) / 220 JUnit**, pendiente CI; 211 Python (una omitida), 25 recursos locales. No acredita compatibilidad universal con todos los listeners ni cambia el pulso legacy nativo. Base íntegra aprobada sigue e71a98d/723.
+
+
+### Lease semántica, no igualdad NBT completa — pendiente de CI
+
+Un GameTest de control positivo recorre los tres campos copiados: tras iniciar cada uno cambia desgaste, añade NBT ajeno e inserta siete diamantes con la API real de bolsa. El campo debe seguir activo sin reescribir herramienta; al retirar los materiales debe seguir activo y la bolsa quedar vacía. Stasis conserva pertenencia y telemetría. Evita que la protección contra cambios de origen se amplíe accidentalmente a invalidar toda modificación del mismo stack. Esperado acumulado **727 GameTests (327 + 400) / 220 JUnit**, pendiente de CI exacta; 211 Python (una omitida), 25 recursos locales. No se presenta como benchmark de NBT o red.

@@ -73,4 +73,24 @@ public final class CopiedFieldLeaseGameTests {
         h.assertTrue(checked==6,"three mutations across full scan and odd-tick held-pin paths");h.succeed();
     }
 
+    @GameTest(template="empty",batch="copied_field_nonsemantic_nbt")
+    public static void storageWearAndForeignNbtDoNotInvalidateAnyCopiedField(GameTestHelper h){
+        int checked=0;
+        for(var source:java.util.List.of(ArtifactKind.INTERREGNUM,ArtifactKind.EVENTIDE,ArtifactKind.CRUCIBLE)){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var tool=p.getMainHandItem();
+            tool.getOrCreateTag().putString("copiedSkill",source.id);tool.getOrCreateTag().putInt("copiedMode",0);
+            try{
+                h.assertTrue(DomainFields.start(p,tool,source,p.blockPosition(),16,200),"copied field starts before unrelated stack mutations");
+                tool.setDamageValue(tool.getDamageValue()+1);tool.getOrCreateTag().putString("othermod:state","must survive");
+                h.assertTrue(PickaxePouch.insert(tool,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND,7)).isEmpty(),"native material inserted into same live casting stack");
+                var before=tool.save(new net.minecraft.nbt.CompoundTag());DomainFields.tick();
+                h.assertTrue(DomainFields.active(p)&&tool.save(new net.minecraft.nbt.CompoundTag()).equals(before),"semantic lease ignores pouch/wear/foreign fields without rewriting them");
+                h.assertTrue(PickaxePouch.extract(tool,0,64).getCount()==7,"live field does not consume stored materials");DomainFields.tick();
+                h.assertTrue(DomainFields.active(p)&&PickaxePouch.types(tool)==0,"withdrawing materials does not invalidate field");
+                if(source==ArtifactKind.INTERREGNUM)h.assertTrue(DomainFields.contains(p,p.blockPosition())&&DomainFields.remainingStasisTicks(p)>0,"unchanged source/mode preserves actual boundary");checked++;
+            }finally{DomainFields.stop(p);MiningObservations.forget(p);}
+        }
+        h.assertTrue(checked==3,"all persistent copied field sources");h.succeed();
+    }
+
 }
