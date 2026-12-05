@@ -1,0 +1,53 @@
+name: Publish explicitly requested validated 727-test JAR
+on:
+  push:
+    branches: ['arena/cec54523-special-pickaxes']
+    paths: ['.github/workflows/publish-validated-727-jar.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve exact successful personal build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view 47568218040 --json conclusion,headSha,event,workflowName > source-run.json
+          python3 - <<'PY'
+          import json
+          run=json.load(open('source-run.json'))
+          assert run['conclusion']=='success'
+          assert run['headSha']=='0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00'
+          assert run['event']=='push' and run['workflowName']=='Forge verification'
+          PY
+          gh run download 47568218040 -n special-pickaxes-7.0.0-dev.1-personal -D release
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          root=pathlib.Path('release')
+          m=json.loads((root/'RELEASE.json').read_text())
+          assert m['commit']=='0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00'
+          assert str(m['run_id'])=='47568218040'
+          assert m['file']=='special-pickaxes-1.20.1-7.0.0-dev.1.jar'
+          jar=root/'libs'/m['file']
+          assert jar.stat().st_size==m['bytes']==1063662
+          assert hashlib.sha256(jar.read_bytes()).hexdigest()==m['sha256']=='750aca2f75fd23b2355993e3be67d744b107bb66dcb1ab8900ca47127e2ecdac'
+          with zipfile.ZipFile(jar) as z:
+              assert z.testzip() is None
+              assert not any('/test/' in name for name in z.namelist())
+              manifest=z.read('META-INF/MANIFEST.MF').decode().replace('\r\n ','')
+              assert 'Build-Commit: '+m['commit'] in manifest
+          PY
+      - name: Provide direct JAR download requested by user
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create test-7.0.0-dev.1-47568218040 release/libs/special-pickaxes-1.20.1-7.0.0-dev.1.jar release/RELEASE.json release/SHA256SUMS --target 0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00 --prerelease --latest=false --title 'Special Pickaxes - prueba validada 727 - JAR directo solicitado' --notes 'Descarga directa .jar solicitada expresamente por el usuario. Binario exacto ya probado, sin recompilar: fuente 0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00, CI 47568218040 SUCCESS, 727 GameTests y 220 JUnit, cliente real y servidor completos. Incluye correcciones de campos copiados y cancelaciones. Conserva el nombre dev.1 pero NO es el binario antiguo publicado en la prueba 45493428135. Minecraft 1.20.1, Forge 47.4.10, Java 17. Prerelease de prueba: reforma global abierta, sin aprobacion visual universal ni benchmark FPS/TPS. Arte externo conserva creditos y avisos; esta entrega no concede licencia adicional de redistribucion. Tamano 1063662 bytes. SHA256 750aca2f75fd23b2355993e3be67d744b107bb66dcb1ab8900ca47127e2ecdac.'
