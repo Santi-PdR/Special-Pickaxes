@@ -8,6 +8,15 @@ LANG = Path('src/main/resources/assets/specialpickaxes/lang')
 
 
 class InterfaceCopyTests(unittest.TestCase):
+    def test_copy_selector_revokes_recall_only_after_validation(self):
+        source=Path('src/main/java/io/github/santipdr/specialpickaxes/network/RelicNetwork.java').read_text()
+        method=source[source.index('public static boolean acceptCopy('):source.index('public static void chooseCopy(')]
+        stop=method.index('DropRecall.stop(p);')
+        for check in ('choice.toolIdentity()', 'WorkQueue.busy(p)', '!choice.source().playable()'):
+            self.assertLess(method.index(check),stop)
+        self.assertLess(stop,method.index('remove("copiedSkill")'))
+        self.assertLess(stop,method.index('putString("copiedSkill"'))
+
     def test_secondary_timing_uses_one_policy_in_execution_sync_relog_and_guide(self):
         root = Path('src/main/java/io/github/santipdr/specialpickaxes')
         for name in ('ArtifactActions', 'ArtifactSkills', 'ArtifactItem'):
