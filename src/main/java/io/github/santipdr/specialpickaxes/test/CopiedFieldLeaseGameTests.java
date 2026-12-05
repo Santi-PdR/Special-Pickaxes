@@ -47,4 +47,30 @@ public final class CopiedFieldLeaseGameTests {
         }
         h.succeed();
     }
+    @GameTest(template="empty",batch="copied_field_pin_retag")
+    public static void claimRetagCannotRepinPreviouslyFrozenThreatOnEitherScanPath(GameTestHelper h){
+        int checked=0;
+        for(int parity=0;parity<2;parity++)for(int mutation=0;mutation<3;mutation++){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);SeismicReworkGameTests.target(h,p);var tool=p.getMainHandItem();
+            tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.INTERREGNUM.id);tool.getOrCreateTag().putInt("copiedMode",0);p.tickCount=2;
+            var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());mob.setNoAi(true);mob.setNoGravity(true);mob.setPos(p.position().add(0,0,3));
+            var captured=new net.minecraft.world.phys.Vec3(.4,0,0);mob.setDeltaMovement(captured);h.assertTrue(h.getLevel().addFreshEntity(mob),"indexed real hostile");
+            try{
+                h.assertTrue(DomainFields.start(p,tool,ArtifactKind.INTERREGNUM,p.blockPosition(),16,200),"copied domain starts");DomainFields.tick();
+                h.assertTrue(DomainFields.frozen(mob),"baseline threat is really frozen before retag");
+                var displaced=mob.position().add(1,0,0);mob.setPos(displaced);mob.setDeltaMovement(new net.minecraft.world.phys.Vec3(.7,.1,0));p.tickCount=4+parity;
+                int selected=mutation;int[] calls={0};
+                java.util.function.Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> change=e->{if(e.player==p&&e.target.equals(mob.blockPosition())){calls[0]++;mutate(tool,selected);}};
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,change);
+                try{
+                    DomainFields.tick();
+                    h.assertTrue(calls[0]==1&&mob.position().equals(displaced),"claim retag cannot teleport threat to old pin on path "+parity);
+                    DomainFields.tick();
+                    h.assertTrue(!DomainFields.active(p)&&!DomainFields.frozen(mob)&&mob.position().equals(displaced)&&mob.getDeltaMovement().equals(captured),"invalidated pin releases membership and captured momentum without teleport");checked++;
+                }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(change);}
+            }finally{DomainFields.stop(p);mob.discard();MiningObservations.forget(p);}
+        }
+        h.assertTrue(checked==6,"three mutations across full scan and odd-tick held-pin paths");h.succeed();
+    }
+
 }
