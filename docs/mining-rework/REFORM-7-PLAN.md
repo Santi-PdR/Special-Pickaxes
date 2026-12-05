@@ -4,7 +4,21 @@
 
 Las formas están permitidas; cada pico necesita una habilidad útil, OP y diferente. Curios sólo efectos/bonificaciones/partículas: ninguna minería ni modificación automática del mundo. Modelos/texturas intactos. El ejemplo 6×6 no es una petición de habilidad. No publicar alpha.60 como esta reforma.
 
-## Dirección por pico (propuesta técnica, pendiente implementación y balance)
+## Estado operativo del conjunto (no una entrega por pico)
+
+La propuesta que sigue es **histórica**, no el repertorio actual ni una lista de tareas aún sin implementar. La tabla vigente está en [PLAYER-GUIDE](PLAYER-GUIDE.md) y el cotejo de requisitos en [ACCEPTANCE-7](ACCEPTANCE-7.md). Primarias, secundarias, Curios y bolsa se integran y prueban juntos; no se entrega cada pico como una reforma completa.
+
+- Once identidades vigentes: superficieAlba, frenteFaultsong, abanicoEventide, cuñaParadox, barreraStasis, terrazaWorldloom, alasÍcaro, núcleoAxiom, techoExodium, corteHellspec y brechaWorldbreaker. Secundarias de acción diferente y copias explícitas. Iridium/Strata originales protegidos.
+- Curios rediseñado: efectos/bonificaciones, sin programar minería/construcción/vuelo; once perfiles nativos y diez copias rediseñadas válidas, además de perfiles originales conservados. Worldbreaker no se copia a sí mismo.
+- Bolsa ya conectada a botín nativo y menú:64tipos×4096unidades,26entradas/página, retirada máximaunstack, remanente devuelto si inventario no admite todo, sinpausa por densidad deloot. Tags/capacidades/metadata especial conservan ruta nativa; no compatibilidaduniversal.
+- Base completa más reciente: c0b0e21/CI47009674068 SUCCESS709GT/220JUnit, evidencia `/tmp/curios-approved`; no extrapolar a fuentes posteriores. Materiales710 y menú711 son ampliaciones pendientes de suCI exacta, no nuevas mecánicas ni resultados deFPS/TPS.
+- Sigue abierto: balance/utilidad percibidos del repertorio completo y rendimiento causal en escenarios representativos, no resueltos por contar tests. Sin nueva publicación ni reforma global declarada lista.
+
+## Historial de decisiones y validación
+
+Las anotaciones «pendiente», propuestas retiradas y conteos de las secciones siguientes corresponden al momento de cada cambio. Sólo [STATUS](STATUS.md) y las revalidaciones posteriores determinan qué fuente está aprobada. No restaurar minería Curios, selecciones retiradas o secundarias antiguas por leer una nota histórica.
+
+## Propuesta inicial por pico (histórica, sustituida por repertorio vigente)
 
 | Pico | Identidad sostenida | Curios, sin modificar bloques |
 |---|---|---|
@@ -454,3 +468,7 @@ Fuente b2052f62ba9d46ccfe45fd1c78499f2552cf9c35 / CI47004286999 FAIL: una regres
 Fuente `c0b0e215eb52a0a41a06341b9b9721ce70cf8237` / CI [47009674068](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47009674068) **SUCCESS709GT=309actuales+400históricos/220JUnit**, sin fallos/errores/omisiones; cuatro logs estrictos limpios, servidor empaquetado y cliente real completos. Evidencia descargada `/tmp/curios-approved`. Marcador CURIO_MOVED_CALLBACK sources=11 native=11 valid_copies=10 cases=21 added_per_case=1 world_work=0. Sustituye anotaciones pendientes anteriores del contextoCurios; fallo47004286999/autocopia sigue histórico, no se oculta ni se atribuye su fallo a producción.
 
 Nueva regresión transversal pendienteForge: once fuentes nativas y diez copiasválidas, cada una con arenisca/areniscaroja/terracota/terracotaroja bajoSeda y bolsaactiva. Exige84roturas conlootnativoexacto retirado una vez y84rechazos deagua/lava/bedrock/cofre sinmutar estado delbloque ni NBT/desgaste completo deltool. Sinentidadesduplicadas. Se invoca WorldSafety.mine: acredita frontera transaccional compartida, no reemplaza pruebas decontroles/huellas/claims ni convierte barreraStasis enprimariaminera. OriginalesIridium/Strata sin cambios, autocopiaWorldbreaker inválida no cuenta como perfilválido. UnGTnuevo esperado710GT=310actuales+400históricos/220JUnit, pendienteCI exacta;203Python(1skip)/25recursos locales. Ningúncambio depoder/arte/loot tables ni publicación; no benchmark causalFPS/TPS ni compatibilidaduniversal.
+
+
+### Menú real de bolsa en todo el repertorio — pendiente de ejecución Forge
+UnGTnuevo recorre11dueñosnativos+10copiasválidas. Invalida THROW/SWAP/CLONE/QUICK_CRAFT/PICKUP_ALL, slots/botonesfuera de rango, y exige storage/cursor/inventario intactos; después retirada derecha1, aceptaciónparcial con sólo1hueco, devoluciónexacta de63, inventariolleno y reemplazo por stackigual sinidentidad. Un menúobsoleto no retira ni alternacaptura; reapertura conserva preferencia y126unidades. Cantidades preparadas delinventario están explícitas enfixture, no se presentan como generación de recursos real. No hay depósitos/cursor ni minadodesdemenú. Sin cambiosproducción porque no se encontró defecto en esas ramas. Esperado711GT=311actuales+400históricos/220JUnit, pendienteCI exacta. Local203Python(1skip)/25recursos; materiales710 aún no acreditados hastaCI.
