@@ -1,6 +1,14 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Última integración completa aprobada: materiales, menú y formas autoradas
+### Última integración completa aprobada: modos, copias persistentes y cancelación
+
+Fuente `e71a98dc665b1d66ff4114cfc6fd3f71678421a1`, CI [47564727464](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47564727464): **SUCCESS, 723 GameTests (323 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/air-mode-approved`; conteo contra esa misma fuente y cuatro logs runtime estrictos limpios. Servidor empaquetado y cliente real completos.
+
+Esta ejecución integra cancelación inmediata de recuperaciones/campos/vuelo/marcas al seleccionar origen Worldbreaker, guardia contra selección reentrante durante liberación de Stasis, preservación de cambios externos y revalidación del cambio de modo nativo tras callbacks. Confirma 21 cancelaciones de primarias en el tick de activación y 19 de colas pausadas, con tres ticks posteriores sin trabajo residual; ambos sentidos del cambio de modo aéreo de Ícaro detienen impulso y mantienen guardia de aterrizaje. No se retira la guardia para forzar una cancelación aparente.
+
+Marcadores de esta ejecución: `ROSTER_EMERGENCY_CANCEL profiles=21 paused=false subsequent_ticks=3 stale_work=0` y `profiles=19 paused=true subsequent_ticks=3 stale_work=0`. Los casos de callbacks de Stasis y las transiciones de campos Eventide/Crucible están en la misma fuente aprobada. Los 58 hashes congelados siguen idénticos. Sustituye notas pendientes hasta e71a98d; los números no equivalen a habilidades nuevas, mejoras FPS/TPS medidas, balance resuelto ni compatibilidad universal. No publicación de JAR ni cierre global de reforma. Los cambios documentales posteriores no se atribuyen a esa CI.
+
+### Integración anterior aprobada: materiales, menú y formas autoradas
 Fuente `ae200e750944f03276efaba3935fb0d17d43a520` / CI [47459916224](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47459916224) **SUCCESS712GT=312actuales+400históricos/220JUnit**, sin fallos/errores/omisiones. Evidencia `/tmp/authored-approved`, conteo contra fuenteexacta y cuatro logs runtime estrictos limpios. Servidor empaquetado y cliente real completos.
 
 Marcadores en esa mismaejecución: AUTHORED_TEMPLATES ordered_cases=60 live_wings=8 live_fans=4 legacy_forms=preserved; ROSTER_MATERIAL_BOUNDARY profiles=21 accepted=84 rejected=84 world_duplicates=0; ROSTER_POUCH_MENU profiles=21 invalid_clicks=inert partial_inventory=exact full_inventory=returned equal_replacement=revoked reopen=exact. Sustituye notas pendientes de estos tres bloques; no implica712habilidades niFPS/TPS/red/balance globalacreditados. Sin nueva publicación.

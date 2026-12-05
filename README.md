@@ -18,7 +18,7 @@ Once picos rediseñados con principales propias y secundarias distintas: restaur
 - **R** principal/pausa, **X** secundaria/cancelar, **H** activa equipada, **I** guía; **C** sólo variantes reales Ícaro/Stasis. Teclas reasignables, sin HUD añadido ni explicación larga con Shift.
 - **Arte e Iridium/Strata protegidos:** modelos/texturas y mecánicas originales se conservan.
 
-La integración `ae200e7` / [CI47459916224](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47459916224) aprobó **712 GameTests, 220 JUnit, servidor y cliente real**, incluyendo continuidad manual con bolsa, guardias aéreas y botín encantado de once fuentes. Las correcciones posteriores se siguen con su CI exacta en [STATUS](docs/mining-rework/STATUS.md). Esto no acredita FPS/TPS, compatibilidad con todos los modpacks ni cierre del balance o de la revisión visual.
+La integración `e71a98d` / [CI47564727464](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47564727464) aprobó **723 GameTests, 220 JUnit, servidor y cliente real**. Incluye continuidad manual con bolsa, botín encantado, cancelación del repertorio nativo/copiado y cambios de modo aéreos que conservan la guardia de caída. Las copias persistentes se liberan al cambiar de origen, sin sobrescribir cambios de equipo/movimiento introducidos por callbacks. Evidencia y alcance exacto en [STATUS](docs/mining-rework/STATUS.md). Esto no acredita FPS/TPS, compatibilidad con todos los modpacks ni cierre del balance o de la revisión visual.
 
 <details>
 <summary>Publicaciones históricas hasta alpha.59 — no contienen la reforma actual</summary>
