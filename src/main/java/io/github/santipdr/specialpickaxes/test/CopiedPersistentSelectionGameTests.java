@@ -30,6 +30,19 @@ public final class CopiedPersistentSelectionGameTests {
         }
         h.assertTrue(checked==13,"all selectable sources");h.succeed();
     }
+    @GameTest(template="empty",batch="copy_selection_other_fields")
+    public static void allSelectionsReleaseCopiedVeilAndGravityFields(GameTestHelper h){
+        int checked=0;
+        for(var source:java.util.List.of(ArtifactKind.EVENTIDE,ArtifactKind.CRUCIBLE))for(var replacement:ArtifactKind.playableValues()){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var tool=p.getMainHandItem();tool.getOrCreateTag().putString("copiedSkill",source.id);
+            try{
+                h.assertTrue(DomainFields.start(p,tool,source,p.blockPosition(),16,200),"copied persistent field starts: "+source);
+                select(h,p,replacement,()->DomainFields.active(p));DomainFields.tick();
+                h.assertTrue(!DomainFields.active(p)&&DomainFields.remainingStasisTicks(p)==0,"cancelled field never reappears on tick");checked++;
+            }finally{cleanup(p);}
+        }
+        h.assertTrue(checked==26,"both remaining persistent field sources across all13destinations");h.succeed();
+    }
     @GameTest(template="empty",batch="copy_selection_flight_landing")
     public static void allSelectionsStopCopiedThrustButPreserveLandingGuard(GameTestHelper h){
         int checked=0;
@@ -63,7 +76,7 @@ public final class CopiedPersistentSelectionGameTests {
     }
     @GameTest(template="empty",batch="copy_selection_release_callback")
     public static void stasisReleaseCallbacksCannotRedirectOrReenterSelection(GameTestHelper h){
-        for(int mutation=0;mutation<4;mutation++){
+        for(int mutation=0;mutation<6;mutation++){
             var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var tool=p.getMainHandItem();
             tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.INTERREGNUM.id);tool.getOrCreateTag().putInt("copiedMode",0);
             var id=tool.getTag().getUUID("controlIdentity");var origin=p.position();int selected=mutation;int[] calls={0};
@@ -75,6 +88,8 @@ public final class CopiedPersistentSelectionGameTests {
                 if(selected==0)p.setPos(origin.add(1,0,0));
                 else if(selected==1)tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.CHOIR.id);
                 else if(selected==2)tool.getOrCreateTag().putInt("copiedMode",1);
+                else if(selected==4)p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,tool.copy());
+                else if(selected==5)tool.getOrCreateTag().putUUID("controlIdentity",java.util.UUID.randomUUID());
             };
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,net.minecraftforge.event.entity.living.MobEffectEvent.Remove.class,change);
             try{
@@ -84,7 +99,14 @@ public final class CopiedPersistentSelectionGameTests {
                 if(mutation==1)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.CHOIR.id),"external source persists");
                 if(mutation==2)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id)&&tool.getTag().getInt("copiedMode")==1,"external mode persists");
                 if(mutation==3)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.PALIMPSEST.id),"unchanged release commits requested source");
-                h.assertTrue(RelicNetwork.acceptCopy(p,new RelicNetwork.CopyChoice(ArtifactKind.HELLSPEC,2,id)),"reentry guard clears and rejected nested sequence99 never starves next real choice2");
+                if(mutation==4){
+                    h.assertTrue(p.getMainHandItem()!=tool&&p.getMainHandItem().getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id)&&tool.getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id),"equal replacement and detached old stack remain untouched");
+                }
+                if(mutation==5){
+                    h.assertTrue(!tool.getTag().getUUID("controlIdentity").equals(id)&&tool.getTag().getString("copiedSkill").equals(ArtifactKind.INTERREGNUM.id),"external identity persists without stale source commit");
+                }
+                var currentIdentity=p.getMainHandItem().getTag().getUUID("controlIdentity");
+                h.assertTrue(RelicNetwork.acceptCopy(p,new RelicNetwork.CopyChoice(ArtifactKind.HELLSPEC,2,currentIdentity)),"reentry guard clears and rejected nested sequence99 never starves next real choice2");
             }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(change);cleanup(p);}
         }
         h.succeed();
