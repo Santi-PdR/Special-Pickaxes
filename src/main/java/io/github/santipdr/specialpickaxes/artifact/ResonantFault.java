@@ -20,7 +20,22 @@ public final class ResonantFault implements WorkProgram {
         this.center=center.immutable();this.forward=forward;this.form=form;this.source=source;
         cells=geometry(center,forward,form);limit=Math.min(cells.size(),ArtifactConfig.JOB_LIMIT.get());
     }
+    private static final Map<Direction,List<BlockPos>> FANS=makeFans();
+    private static Map<Direction,List<BlockPos>> makeFans(){
+        var shapes=new EnumMap<Direction,List<BlockPos>>(Direction.class);
+        for(var forward:Direction.values())if(forward.getAxis().isHorizontal())
+            shapes.put(forward,buildGeometry(BlockPos.ZERO,forward,Form.FAN));
+        return Map.copyOf(shapes);
+    }
     public static List<BlockPos> geometry(BlockPos origin,Direction forward,Form form){
+        if(forward.getAxis().isVertical())throw new IllegalArgumentException("horizontal fault orientation");
+        // Only the live held fan changes; legacy cascade/replica retain their generator.
+        if(form!=Form.FAN)return buildGeometry(origin,forward,form);
+        var offsets=FANS.get(forward);var result=new ArrayList<BlockPos>(offsets.size());
+        for(var offset:offsets)result.add(origin.offset(offset).immutable());
+        return List.copyOf(result);
+    }
+    private static List<BlockPos> buildGeometry(BlockPos origin,Direction forward,Form form){
         if(forward.getAxis().isVertical())throw new IllegalArgumentException("horizontal fault orientation");
         var offsets=new ArrayList<BlockPos>();
         if(form==Form.FAN){

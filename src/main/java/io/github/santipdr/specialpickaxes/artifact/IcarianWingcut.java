@@ -15,7 +15,21 @@ public final class IcarianWingcut implements WorkProgram {
     public IcarianWingcut(BlockPos origin,Direction forward,boolean wide){
         cells=geometry(origin,forward,wide);limit=Math.min(cells.size(),ArtifactConfig.JOB_LIMIT.get());
     }
+    private record WingKey(Direction forward,boolean wide){}
+    private static final Map<WingKey,List<BlockPos>> WINGS=makeWings();
+    private static Map<WingKey,List<BlockPos>> makeWings(){
+        var shapes=new HashMap<WingKey,List<BlockPos>>();
+        for(var forward:Direction.values())if(forward.getAxis().isHorizontal())for(boolean wide:new boolean[]{false,true})
+            shapes.put(new WingKey(forward,wide),buildGeometry(BlockPos.ZERO,forward,wide));
+        return Map.copyOf(shapes);
+    }
     public static List<BlockPos> geometry(BlockPos origin,Direction forward,boolean wide){
+        if(forward.getAxis().isVertical())throw new IllegalArgumentException("horizontal wing orientation");
+        var offsets=WINGS.get(new WingKey(forward,wide));var result=new ArrayList<BlockPos>(offsets.size());
+        for(var offset:offsets)result.add(origin.offset(offset).immutable());
+        return List.copyOf(result);
+    }
+    private static List<BlockPos> buildGeometry(BlockPos origin,Direction forward,boolean wide){
         if(forward.getAxis().isVertical())throw new IllegalArgumentException("horizontal wing orientation");
         var result=new ArrayList<BlockPos>();var right=forward.getClockWise();
         for(int depth=0;depth<LENGTH;depth++){
