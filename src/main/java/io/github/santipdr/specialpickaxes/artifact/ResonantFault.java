@@ -98,6 +98,8 @@ public final class ResonantFault implements WorkProgram {
     public boolean loaded(ServerPlayer p){return true;}
     public boolean reportPartial(){return false;}
     public boolean backpressured(ServerPlayer p){
+        // Live held fan never pauses for drops. Preserve legacy/equipped paths.
+        if(source==null&&form==Form.FAN)return false;
         if(done())return false;var at=cells.get(index);var level=p.serverLevel();
         if(level.isOutsideBuildHeight(at)||!level.hasChunkAt(at)||PlayerPlacedBlocks.get(level).contains(at))return false;
         var state=level.getBlockState(at);

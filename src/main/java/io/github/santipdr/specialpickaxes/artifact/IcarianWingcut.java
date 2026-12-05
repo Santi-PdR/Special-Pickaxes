@@ -46,12 +46,8 @@ public final class IcarianWingcut implements WorkProgram {
     public void confirm(){}
     public boolean loaded(ServerPlayer p){return true;}
     public boolean reportPartial(){return false;}
-    public boolean backpressured(ServerPlayer p){
-        if(done())return false;var at=cells.get(index);var level=p.serverLevel();
-        if(level.isOutsideBuildHeight(at)||!level.hasChunkAt(at)||PlayerPlacedBlocks.get(level).contains(at))return false;
-        var state=level.getBlockState(at);
-        return NaturalExcavationProgram.eligible(state)&&WorldSafety.backpressuredMine(p,p.getMainHandItem(),ArtifactKind.ICARUS,at,state);
-    }
+    // Loot density is not a pause condition. WorkProgram's pure false default
+    // avoids inspecting the next cell twice; apply still revalidates every write.
     public WorkStep next(ServerPlayer p){
         if(done())throw new IllegalStateException("wingcut exhausted");
         var at=cells.get(index++);

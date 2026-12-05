@@ -35,6 +35,22 @@ public final class AuthoredTemplateGameTests {
         h.assertTrue(cases==60,"three seeds, four directions, two wing and three fault shapes");
         com.mojang.logging.LogUtils.getLogger().info("AUTHORED_TEMPLATES ordered_cases={} live_wings=8 live_fans=4 legacy_forms=preserved",cases);h.succeed();
     }
+    @GameTest(template="empty",batch="authored_no_drop_preflight")
+    public static void liveAuthoredCutsNeverReadWorldForRetiredDropPause(GameTestHelper h){
+        int checked=0;
+        for(var forward:Direction.values())if(forward.getAxis().isHorizontal()){
+            for(boolean wide:new boolean[]{false,true}){
+                var program=new IcarianWingcut(BlockPos.ZERO,forward,wide);int remaining=program.remaining();
+                // null is deliberate: this query must not inspect player/world at all.
+                for(int n=0;n<100;n++)h.assertTrue(!program.backpressured(null),"wing drop pause is pure false");
+                h.assertTrue(program.remaining()==remaining&&!program.done(),"query consumes no wing cells");checked++;
+            }
+            var program=new ResonantFault(BlockPos.ZERO,forward,ResonantFault.Form.FAN);int remaining=program.remaining();
+            for(int n=0;n<100;n++)h.assertTrue(!program.backpressured(null),"held fan drop pause is pure false");
+            h.assertTrue(program.remaining()==remaining&&!program.done(),"query consumes no fan cells");checked++;
+        }
+        h.assertTrue(checked==12,"all live authored templates checked");h.succeed();
+    }
     private static final int LENGTH=32;
     private static List<BlockPos> previousWing(BlockPos origin,Direction forward,boolean wide){
         if(forward.getAxis().isVertical())throw new IllegalArgumentException("horizontal wing orientation");
