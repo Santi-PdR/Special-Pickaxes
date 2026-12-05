@@ -35,4 +35,23 @@ public final class NativeModeReleaseGameTests {
         }
         h.succeed();
     }
+    @GameTest(template="empty",batch="native_mode_flight_guard")
+    public static void bothIcarusModeTransitionsStopThrustWithoutDroppingLandingProtection(GameTestHelper h){
+        for(int mode=0;mode<2;mode++){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.ICARUS);var tool=p.getMainHandItem();
+            ArtifactState.of(p,ArtifactKind.ICARUS).putInt("mode",mode);tool.getOrCreateTag().putInt("artifactMode",mode);
+            p.setPos(p.getX()+12288,h.getLevel().getMaxBuildHeight()-16,p.getZ()+12288);p.setOnGround(false);
+            for(var at:net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-1,-1,-1),p.blockPosition().offset(1,5,1)))h.getLevel().setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+            try{
+                h.assertTrue(IcarianFlight.start(p,tool),"native flight starts in live mode "+mode);IcarianFlight.tick();
+                h.assertTrue(IcarianFlight.active(p)&&IcarianFlight.protectsFall(p),"native thrust and independent landing guard active");
+                h.assertTrue(RelicControl.execute(p,ArtifactKind.ICARUS,RelicControl.Action.MODE),"public mode switch accepted in air");
+                h.assertTrue(!IcarianFlight.active(p)&&IcarianFlight.protectsFall(p),"mode cycle stops thrust but never forgets landing protection");
+                h.assertTrue(ArtifactState.mode(p,ArtifactKind.ICARUS)==1-mode&&tool.getTag().getInt("artifactMode")==1-mode,"real state and display wrap both ways");
+                h.assertTrue(!RelicControl.execute(p,ArtifactKind.ICARUS,RelicControl.Action.MODE)&&ArtifactState.mode(p,ArtifactKind.ICARUS)==1-mode,"rapid repeat cannot double-cycle the mode");
+            }finally{IcarianFlight.forget(p);MiningObservations.forget(p);}
+        }
+        h.succeed();
+    }
+
 }
