@@ -41,7 +41,11 @@ public final class RelicControl {
             case MODE:
                 if(copiedWorldbreaker)return false;
                 if(!ArtifactInteraction.hasLiveModes(k))return false;
+                var modeContext=HeldUtilityContext.capture(p,tool);int previousMode=ArtifactState.mode(p,k);
                 IcarianFlight.stop(p);ExodiumJudgment.stop(p);WorkQueue.cancel(p);ArtifactInteraction.clear(p);DomainFields.stop(p);
+                // Native effect-removal hooks may move/disarm the caster or choose
+                // another mode. Never write a stale transition after releasing Stasis.
+                if(!modeContext.valid()||ArtifactState.mode(p,k)!=previousMode)return false;
                 ArtifactState.rotate(p,k);tool.getOrCreateTag().putInt("artifactMode",ArtifactState.mode(p,k));ArtifactInteraction.display(p,tool,k);ArtifactFeedback.message(p,"named_mode",net.minecraft.network.chat.Component.translatable("mode.specialpickaxes."+ArtifactInteraction.modeKey(k,ArtifactState.mode(p,k))));ArtifactFeedback.cue(p,"select");return true;
             case ACTIVATE:
                 if(WorkQueue.busy(p)){
