@@ -13,6 +13,14 @@ class SafeLandingSupportTests(unittest.TestCase):
             self.assertIn(term,source)
         self.assertNotIn('setBlock',source)
 
+    def test_launch_and_headroom_exempt_only_dry_slab_below_feet(self):
+        support=(ROOT/'SafeLandingSupport.java').read_text()
+        slab=support[support.index('public static boolean belowBody'):support.index('public static int floorY')]
+        for check in ('SlabType.BOTTOM','getFluidState().isEmpty()','at.getY()+.5<=feetY'):
+            self.assertIn(check,slab)
+        flight=(ROOT/'IcarianFlight.java').read_text()
+        self.assertEqual(2,flight.count('SafeLandingSupport.belowBody(state,at,p.getY())'))
+
     def test_both_routes_reject_noncolliding_damage_and_dimension_triggers(self):
         support=(ROOT/'SafeLandingSupport.java').read_text()
         for block in ('WITHER_ROSE','NETHER_PORTAL','END_PORTAL','END_GATEWAY'):

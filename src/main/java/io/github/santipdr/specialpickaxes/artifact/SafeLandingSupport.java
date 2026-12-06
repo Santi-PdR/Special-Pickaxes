@@ -18,6 +18,11 @@ public final class SafeLandingSupport {
                 ||state.is(Blocks.CAMPFIRE)||state.is(Blocks.SOUL_CAMPFIRE)
                 ||state.is(Blocks.NETHER_PORTAL)||state.is(Blocks.END_PORTAL)||state.is(Blocks.END_GATEWAY);
     }
+    /** A dry bottom slab beneath the feet shares the body's block cell but never intersects it. */
+    public static boolean belowBody(net.minecraft.world.level.block.state.BlockState state,BlockPos at,double feetY){
+        return state.getBlock() instanceof SlabBlock&&state.getValue(SlabBlock.TYPE)==SlabType.BOTTOM
+                &&state.getFluidState().isEmpty()&&at.getY()+.5<=feetY+1.0e-6;
+    }
     public static int floorY(Vec3 feet){return (int)Math.floor(feet.y-1.0e-6);}
     public static boolean supported(ServerPlayer player,Vec3 feet){
         var level=player.serverLevel();var box=player.getBoundingBox().move(feet.subtract(player.position()));int y=floorY(feet);

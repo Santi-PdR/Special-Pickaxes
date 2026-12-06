@@ -69,8 +69,11 @@ public final class IcarianFlight {
     private static boolean safeStart(ServerPlayer p,ItemStack tool){
         var box=p.getBoundingBox().expandTowards(0,1.5,0).deflate(.001);
         for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
-            if(!p.serverLevel().hasChunkAt(at)||WorldSafety.barrier(p,at)||PlayerPlacedBlocks.get(p.serverLevel()).contains(at)
-                    ||!p.serverLevel().getBlockState(at).isAir()&&!WorldSafety.harvestable(p,tool,at))return false;
+            if(!p.serverLevel().hasChunkAt(at))return false;
+            var state=p.serverLevel().getBlockState(at);
+            if(SafeLandingSupport.belowBody(state,at,p.getY()))continue;
+            if(WorldSafety.barrier(p,at)||PlayerPlacedBlocks.get(p.serverLevel()).contains(at)
+                    ||!state.isAir()&&!WorldSafety.harvestable(p,tool,at))return false;
         }
         return true;
     }
@@ -79,7 +82,7 @@ public final class IcarianFlight {
         for(var cursor:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
             var at=cursor.immutable();var level=p.serverLevel();
             if(!job.valid()||!level.hasChunkAt(at)||level.isOutsideBuildHeight(at))return false;
-            var state=level.getBlockState(at);if(state.isAir())continue;
+            var state=level.getBlockState(at);if(state.isAir()||SafeLandingSupport.belowBody(state,at,p.getY()))continue;
             if(WorldSafety.barrier(p,at)||PlayerPlacedBlocks.get(level).contains(at))return false;
             if(!WorldSafety.mineNaturalLeased(p,job.tool,ArtifactKind.ICARUS,at,state,job::valid))return false;
         }

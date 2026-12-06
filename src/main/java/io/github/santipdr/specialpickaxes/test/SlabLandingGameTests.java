@@ -89,4 +89,27 @@ public final class SlabLandingGameTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",batch="icarus_placed_slab_start")
+    public static void nativeAndCopiedIcarusLaunchFromDryPlacedSlabWithoutMiningIt(GameTestHelper h){
+        int cases=0;
+        for(boolean copy:new boolean[]{false,true})for(int situation=0;situation<3;situation++){
+            var held=copy?ArtifactKind.WORLDBREAKER:ArtifactKind.ICARUS;var p=SeismicReworkGameTests.player(h,held);var level=h.getLevel();
+            p.setPos(p.getX()+4096,level.getMaxBuildHeight()-20+.5,p.getZ()+4096);p.setOnGround(false);var base=p.blockPosition();
+            for(var at:net.minecraft.core.BlockPos.betweenClosed(base.offset(-1,0,-1),base.offset(1,6,1))){level.setBlock(at,Blocks.AIR.defaultBlockState(),2);PlayerPlacedBlocks.get(level).unmark(at);}
+            var slab=Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM).setValue(SlabBlock.WATERLOGGED,situation==1);
+            level.setBlock(base,slab,2);PlayerPlacedBlocks.get(level).mark(base);
+            var ceiling=base.above(2);if(situation==2){level.setBlock(ceiling,Blocks.STONE.defaultBlockState(),2);PlayerPlacedBlocks.get(level).mark(ceiling);}
+            var tool=p.getMainHandItem();if(copy)tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.ICARUS.id);tool.getOrCreateTag().putBoolean("materialPouchEnabled",true);
+            long time=level.getGameTime();
+            try{
+                var before=tool.save(new net.minecraft.nbt.CompoundTag());boolean accepted=ArtifactSkills.use(p,tool,held);
+                h.assertTrue(accepted==(situation==0),"only dry support below body is exempt; waterlogged slab/placed overhead still reject");
+                if(accepted){level.getServer().getWorldData().overworldData().setGameTime(time+1);IcarianFlight.tick();h.assertTrue(IcarianFlight.active(p)&&p.getDeltaMovement().y>0&&IcarianFlight.protectsFall(p),"real first ascent step begins above placed bottom slab");}
+                else h.assertTrue(tool.save(new net.minecraft.nbt.CompoundTag()).equals(before)&&!ArtifactState.of(p,held).contains("alternateReady"),"blocked launch costs no durability or secondary cooldown");
+                h.assertTrue(level.getBlockState(base).equals(slab)&&PlayerPlacedBlocks.get(level).contains(base)&&PickaxePouch.types(tool)==0,"launch never mines footing or erases its placed provenance");cases++;
+            }finally{IcarianFlight.forget(p);MiningObservations.forget(p);PlayerPlacedBlocks.get(level).unmark(base);PlayerPlacedBlocks.get(level).unmark(ceiling);level.getServer().getWorldData().overworldData().setGameTime(time);}
+        }
+        h.assertTrue(cases==6,"native/copy × dry support/waterlogged/placed overhead");h.succeed();
+    }
+
 }
