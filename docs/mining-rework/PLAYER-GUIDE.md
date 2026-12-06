@@ -45,6 +45,14 @@ Las teclas son reasignables y la guía muestra las configuradas. Ya no se exige 
 - La salida de Ícaro exige apoyo seco/estable y corredor libre al lado; no crea plataformas ni fuerza un paso por paredes o fluidos. Cancelar el impulso conserva temporalmente la protección de caída.
 - No hay HUD de equipamiento ni expansión larga con Shift. I reúne la información breve y las teclas reales.
 
+## Movilidad sobre losas — fuente de desarrollo posterior al JAR de 727
+
+- Axiom reconoce la altura real de losas secas inferiores, superiores y dobles. Sigue necesitando todo el trayecto libre y apoyo bajo ambos pies: no atraviesa paredes, no cruza fluidos ni crea suelo. Una diagonal que roce el suelo sigue pudiendo rechazarse.
+- Ícaro puede encontrar un borde lateral de media altura y despegar desde una losa inferior seca colocada por el jugador, sin romperla. Un techo colocado o una losa inundada no recibe esa excepción. La salida mantiene la protección independiente de aterrizaje.
+- Rosas del Wither y portales no se usan como rutas automáticas seguras. Esto no impide entrar a un portal caminando normalmente.
+
+Validado en fuente `44ad965` / [CI47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622), **732 GameTests y 220 JUnit**, cliente y servidor completos. No está incluido en el JAR de 727 ya publicado; no confundir aprobación de desarrollo con una descarga nueva.
+
 ## Evidencia y límites
 
 Integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **727 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, botín encantado, equivalencia de plantillas y cancelaciones nativas/copiadas. Cambiar origen en Worldbreaker libera la habilidad persistente anterior; los campos copiados también rechazan un cambio directo de origen/modo durante callbacks. Cambiar modo de Ícaro detiene impulso sin retirar la protección de aterrizaje. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.

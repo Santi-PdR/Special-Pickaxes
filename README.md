@@ -20,6 +20,8 @@ Once picos rediseñados con principales propias y secundarias distintas: restaur
 
 La integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040) aprobó **727 GameTests, 220 JUnit, servidor y cliente real**. Incluye continuidad manual con bolsa, botín encantado, cancelaciones nativas/copiadas, cambios de modo aéreos y campos copiados que dejan de actuar al cambiar su origen/modo, incluso desde callbacks. Bolsa, desgaste y NBT ajeno no invalidan por sí solos esos campos. Evidencia y alcance exacto en [STATUS](docs/mining-rework/STATUS.md). Esto no acredita FPS/TPS, compatibilidad con todos los modpacks ni cierre del balance o de la revisión visual.
 
+**Mejora posterior validada, aún no incluida en ese JAR:** `44ad965` / [CI47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622), **732 GameTests y 220 JUnit**, cliente y servidor completos. Axiom acepta apoyos secos de losa; Ícaro despega desde losas inferiores colocadas y encuentra salidas a media altura sin minar el apoyo. Se conserva la comprobación de huella completa, claims, fluidos y guardia de caída. [Guía de movilidad](docs/mining-rework/PLAYER-GUIDE.md).
+
 <details>
 <summary>Publicaciones históricas hasta alpha.59 — no contienen la reforma actual</summary>
 

@@ -1,6 +1,16 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Última integración completa aprobada: leases de campos copiados
+### Última integración completa aprobada: movilidad segura sobre losas
+
+Fuente `44ad965f1e41456c0120c27e29bc16843a790b77`, CI [47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622): **SUCCESS, 732 GameTests (332 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia `/tmp/slab-launch-approved`, conteo contra esa fuente y cuatro logs runtime estrictos limpios. Cliente real y servidor empaquetado completos. Los 58 hashes congelados permanecen idénticos.
+
+Axiom puede usar alturas de losa inferior, superior y doble, con ruta despejada y apoyo seco bajo toda su huella. Ícaro busca apoyos laterales a media altura y puede despegar desde una losa inferior colocada sin minarla ni borrar su procedencia. La excepción de arranque sólo afecta a la losa seca que queda debajo del cuerpo: agua y techo colocado siguen rechazados sin coste. Ambos movimientos rechazan rosa del Wither y disparadores de dimensión como rutas automáticas. No hay modificación de terreno para crear apoyos, phasing, subida de límites, chunks cargados bajo demanda o eliminación de guardia de caída.
+
+Los cinco GameTests nuevos verifican soporte geométrico exacto/rechazos, seis saltos nativos/copiados, ascenso físico con salida a losa, cuatro obstáculos de daño/portal y seis arranques secos/inundados/bajo techo. Todas las regresiones previas del repertorio están en esta integración. Sustituye los pendientes 730/731/732 hasta esa fuente; no acredita balance universal, rendimiento causal o cierre de reforma.
+
+**Entrega separada:** el enlace directo publicado a petición del usuario sigue siendo el binario exacto de fuente `0faf4ba` / CI47568218040, 727 GameTests. Estas mejoras posteriores NO están en ese JAR; no se ha reemplazado silenciosamente un archivo ya entregado. Los cambios documentales posteriores tampoco se atribuyen a la CI de 732.
+
+### Integración anterior aprobada: leases de campos copiados
 
 Fuente `0faf4ba3bcf2029d9bd3e59689c6d9260b5cae00`, CI [47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **SUCCESS, 727 GameTests (327 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/field-lease-approved`; conteos contra esa misma fuente y cuatro logs runtime estrictos limpios. Cliente real y servidor empaquetado completos. Los 58 hashes protegidos siguen idénticos.
 
