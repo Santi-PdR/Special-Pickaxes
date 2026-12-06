@@ -79,26 +79,34 @@ public final class WorldloomResumeGameTests {
     }
     @GameTest(template="empty",batch="worldloom_resume_callback")
     public static void permissionOnReusedSpanCannotCommitMovedRetaggedOrReplacedContext(GameTestHelper h){
-        for(int mutation=0;mutation<4;mutation++){
+        for(int mutation=0;mutation<7;mutation++){
             var p=SeismicReworkGameTests.player(h,ArtifactKind.WORLDBREAKER);var floor=fixture(h,p,false);var first=BridgeDesign.cell(floor,p.getDirection(),1,0);var tool=p.getMainHandItem();var origin=p.position();
-            tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.WORLDLOOM.id);tool.getOrCreateTag().putInt("copiedMode",0);h.getLevel().setBlock(first,Blocks.COBBLESTONE.defaultBlockState(),2);
-            var input=new ItemStack(Blocks.COBBLESTONE,8);p.setItemInHand(InteractionHand.OFF_HAND,input);int selected=mutation;int[] calls={0};
+            tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.WORLDLOOM.id);tool.getOrCreateTag().putInt("copiedMode",0);
+            var existing=mutation==6?Blocks.STONE_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,p.getDirection()):Blocks.COBBLESTONE.defaultBlockState();
+            h.getLevel().setBlock(first,existing,2);
+            var input=new ItemStack(existing.getBlock(),8);p.setItemInHand(InteractionHand.OFF_HAND,input);int selected=mutation;int[] calls={0};
             java.util.function.Consumer<io.github.santipdr.specialpickaxes.ability.AbilityUseEvent> change=e->{if(e.player==p&&e.target.equals(first)){
                 calls[0]++;h.assertTrue(!WorldloomCauseway.start(p,tool),"reused-span callback cannot reenter planner");
                 if(selected==0)tool.getOrCreateTag().putString("copiedSkill",ArtifactKind.HELLSPEC.id);
                 else if(selected==1)tool.getOrCreateTag().putInt("copiedMode",1);
                 else if(selected==2)p.setPos(origin.add(1,0,0));
-                else p.setItemInHand(InteractionHand.OFF_HAND,input.copy());
+                else if(selected==3)p.setItemInHand(InteractionHand.OFF_HAND,input.copy());
+                else if(selected==4)p.setYRot(p.getYRot()+90);
+                else if(selected==5)p.setShiftKeyDown(true);
+                else p.setXRot(60);
             }};
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,false,io.github.santipdr.specialpickaxes.ability.AbilityUseEvent.class,change);
             try{
                 h.assertTrue(!ArtifactSkills.use(p,tool,ArtifactKind.WORLDBREAKER)&&calls[0]==1&&!WorkQueue.busy(p),"reused-span callback mutation aborts whole activation");
                 h.assertTrue(input.getCount()==8&&p.getOffhandItem().getCount()==8&&!ArtifactState.of(p,ArtifactKind.WORLDBREAKER).contains("alternateReady"),"no payment or cooldown on rejected stale plan");
-                h.assertTrue(h.getLevel().getBlockState(first).is(Blocks.COBBLESTONE)&&h.getLevel().getBlockState(first.south()).isAir(),"existing span intact, no newly scheduled floor");
+                h.assertTrue(h.getLevel().getBlockState(first)==existing&&h.getLevel().getBlockState(first.south()).isAir(),"existing span intact, no newly scheduled floor");
                 if(mutation==0)h.assertTrue(tool.getTag().getString("copiedSkill").equals(ArtifactKind.HELLSPEC.id),"external source kept");
                 if(mutation==1)h.assertTrue(tool.getTag().getInt("copiedMode")==1,"external mode kept");
                 if(mutation==2)h.assertTrue(p.position().equals(origin.add(1,0,0)),"external movement kept");
                 if(mutation==3)h.assertTrue(p.getOffhandItem()!=input,"equal replacement stays external");
+                if(mutation==4)h.assertTrue(p.getDirection()!=net.minecraft.core.Direction.SOUTH,"external facing kept");
+                if(mutation==5)h.assertTrue(p.isShiftKeyDown(),"external width intent kept");
+                if(mutation==6)h.assertTrue(p.getXRot()==60,"external slope intent kept");
             }finally{net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(change);WorkQueue.cancel(p);MiningObservations.forget(p);}
         }
         h.succeed();

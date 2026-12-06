@@ -36,14 +36,17 @@ public final class WorldloomCauseway {
                     // Resume an exact matching road, without replacing or paying
                     // for its existing blocks. Never bridge past a protected span.
                     if(existing!=material||!WorldSafety.allowed(player,ArtifactKind.WORLDLOOM,at)){clear=false;break;}
-                    if(!context.valid())return false;
+                    if(!context.valid()||player.getDirection()!=forward||player.isShiftKeyDown()!=wide
+                            ||BridgeDesign.slope(player.getXRot(),stairs)!=slope)return false;
                     if(level.getBlockState(at)!=existing||!BridgeDesign.clearance(level,at)){clear=false;break;}
                 }
                 if(!clear)break;
                 steps.addAll(missing);
             }
             if(steps.isEmpty()||!WorldSafety.allowed(player,ArtifactKind.WORLDLOOM,steps.get(0).pos())
-                    ||!context.valid()||player.getOffhandItem()!=payment||payment.isEmpty()||payment.hasTag())return false;
+                    ||!context.valid()||player.getDirection()!=forward||player.isShiftKeyDown()!=wide
+                    ||BridgeDesign.slope(player.getXRot(),stairs)!=slope
+                    ||player.getOffhandItem()!=payment||payment.isEmpty()||payment.hasTag())return false;
             // Each placement rechecks claims, air, collision, headroom and exact offhand payment,
             // posts the native Forge placement event, rolls back vetoes, and stops on failure.
             return WorkQueue.start(player,tool,ArtifactKind.WORLDLOOM,steps);
