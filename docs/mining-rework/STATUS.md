@@ -1,6 +1,16 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Última integración completa aprobada: Worldloom reanuda calzadas y conserva intención de diseño
+### Última integración completa aprobada: resistencia y hooks nativos del impulso de Faultsong
+
+Fuente `985d02a1119f6ad06ab11f89c96bca5250431bef`, CI [47680708251](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47680708251): **SUCCESS, 740 GameTests (340 actuales +400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/quake-hooks-approved`, conteos contra esa fuente y cuatro logs runtime estrictos limpios. Cliente real y servidor empaquetado completos; los 58 hashes protegidos siguen idénticos.
+
+El impulso adicional de Faultsong escala por resistencia nativa vigente, sin borrar velocidad anterior ni cambiar daño24/ralentización/radio24/cap32/cooldown. Publica su propio LivingKnockBackEvent después del daño y slow: admite veto, reducción y redirección, rechaza valores no finitos y mantiene el máximo autorado aunque un listener amplifique fuerza. Revalida caster/objetivo tras el evento antes de añadir movimiento; traslados externos se conservan. Daño o efectos ya concedidos siguen siendo una activación pagada, no un reintento gratis. No reemplaza ni cancela retroactivamente el knockback propio del daño nativo.
+
+Cuatro GameTests nuevos/24casos en esa misma fuente: doce casos de resistencia estable o cambiada en el callback de slow (nativo/copia ×0/.5/1), ocho políticas de evento (veto, mitad+redirigir, NaN, amplificación limitada) y cuatro traslados de caster/objetivo con reentrada rechazada. Se captura velocidad después del daño y antes del extra; el control de resistencia parte de velocidad no nula. La base3c718e5/CI47680516695 también está descargada y aprobada738, pero no se usa para acreditar los eventos posteriores. WorldbreakerChallenge revisado mantiene su veto/redirección nativo de aggro y no necesitó empuje artificial ni cambios de IA.
+
+Sustituye pendientes738/740 hasta985d02a, incluyendo regresiones anteriores de movilidad/calzada. No acredita compatibilidad universal con listeners, nuevos poderes, balance final ni rendimiento FPS/TPS. **El JAR directo publicado sigue siendo fuente0faf4ba/727 y no contiene estas mejoras posteriores.** No publicación nueva ni cierre global de reforma; los cambios documentales posteriores no se atribuyen a esta CI.
+
+### Integración anterior aprobada: Worldloom reanuda calzadas y conserva intención de diseño
 
 Fuente `db3fe0606098ec1be491f06aed52a390bbe06d3a`, CI [47671686421](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47671686421): **SUCCESS, 736 GameTests (336 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/worldloom-design-approved`; conteos contra esa misma fuente, cuatro logs runtime estrictos limpios, cliente real y servidor empaquetado completos. Los 58 hashes congelados siguen idénticos.
 

@@ -59,6 +59,12 @@ Lleva en la mano secundaria el mismo material de la calzada y activa su secundar
 
 Validado en `db3fe06` / [CI47671686421](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47671686421): **736 GameTests y220JUnit**, cliente y servidor completos. No está en la descarga publicada de727. La mejora no crea materiales gratis: reutilizar significa dejar intactos bloques que ya estaban en el mundo.
 
+## Faultsong y resistencia al empuje — desarrollo posterior al JAR de727
+
+La sacudida mantiene su daño y ralentización, pero el lanzamiento adicional respeta la resistencia nativa del enemigo: 0 % conserva la fuerza anterior, 50 % la reduce a la mitad y 100 % no añade lanzamiento. No borra movimiento que el objetivo ya tuviera. Los mods pueden vetar, reducir o redirigir ese extra mediante LivingKnockBackEvent, con el máximo de fuerza de la habilidad conservado. El daño nativo previo mantiene sus propios eventos; vetar el extra no deshace el daño ni elimina el cooldown. Si un callback mueve al caster o al objetivo, no se añade un impulso desde la posición antigua.
+
+Validado en `985d02a` / [CI47680708251](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47680708251): **740 GameTests y220JUnit**, cliente y servidor completos. No está incluido en el JAR de727 ya publicado; los números no implican compatibilidad universal con todos los mods.
+
 ## Evidencia y límites
 
 Integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **727 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, botín encantado, equivalencia de plantillas y cancelaciones nativas/copiadas. Cambiar origen en Worldbreaker libera la habilidad persistente anterior; los campos copiados también rechazan un cambio directo de origen/modo durante callbacks. Cambiar modo de Ícaro detiene impulso sin retirar la protección de aterrizaje. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.
