@@ -53,6 +53,12 @@ Las teclas son reasignables y la guía muestra las configuradas. Ya no se exige 
 
 Validado en fuente `44ad965` / [CI47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622), **732 GameTests y 220 JUnit**, cliente y servidor completos. No está incluido en el JAR de 727 ya publicado; no confundir aprobación de desarrollo con una descarga nueva.
 
+## Continuar una calzada de Worldloom — desarrollo posterior al JAR de727
+
+Lleva en la mano secundaria el mismo material de la calzada y activa su secundaria mirando en la dirección deseada. Los bloques existentes que coincidan exactamente y tengan espacio libre se conservan; sólo se pagan y colocan los huecos. Funciona en calzada estrecha/ancha y escaleras con la misma orientación. No repara sustituyendo materiales distintos: éstos, los techos obstruidos y los tramos protegidos detienen el trazado. Si otro callback cambia la dirección, el ancho o la pendiente durante el permiso, la activación se rechaza sin cobrar ni forzar al jugador a volver a su orientación anterior.
+
+Validado en `db3fe06` / [CI47671686421](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47671686421): **736 GameTests y220JUnit**, cliente y servidor completos. No está en la descarga publicada de727. La mejora no crea materiales gratis: reutilizar significa dejar intactos bloques que ya estaban en el mundo.
+
 ## Evidencia y límites
 
 Integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47568218040): **727 GameTests, 220 JUnit**, servidor empaquetado y cliente real completos. Incluye salida/aterrizaje de Ícaro, controles vivos, tarjetas breves, continuidad manual de minería con bolsa, botín encantado, equivalencia de plantillas y cancelaciones nativas/copiadas. Cambiar origen en Worldbreaker libera la habilidad persistente anterior; los campos copiados también rechazan un cambio directo de origen/modo durante callbacks. Cambiar modo de Ícaro detiene impulso sin retirar la protección de aterrizaje. Los cambios posteriores deben cotejarse con su CI exacta en [STATUS](STATUS.md); no se atribuyen automáticamente a esta aprobación.

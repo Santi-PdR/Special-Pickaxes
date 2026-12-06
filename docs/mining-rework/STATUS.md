@@ -1,6 +1,16 @@
 ## Correcciones tras dev.1 — validadas en desarrollo, reforma global abierta
 
-### Última integración completa aprobada: movilidad segura sobre losas
+### Última integración completa aprobada: Worldloom reanuda calzadas y conserva intención de diseño
+
+Fuente `db3fe0606098ec1be491f06aed52a390bbe06d3a`, CI [47671686421](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47671686421): **SUCCESS, 736 GameTests (336 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia descargada `/tmp/worldloom-design-approved`; conteos contra esa misma fuente, cuatro logs runtime estrictos limpios, cliente real y servidor empaquetado completos. Los 58 hashes congelados siguen idénticos.
+
+Worldloom acepta tramos existentes del estado exacto elegido, con permiso y despeje comprobados; sólo los huecos se encolan y pagan mediante el colocador nativo ya existente. No reemplaza el suelo previo ni borra su procedencia. Se conserva la planificación de fila completa y el límite de64filas/192celdas. Material distinto, techo obstruido o tramo denegado detiene la planificación. La dirección horizontal, ancho y pendiente semántica se revalidan después de callbacks y antes de arrancar; no se construye usando una intención anterior a un giro/cambio externo. Mirar alrededor después de aceptar el trabajo conserva el comportamiento de la cola.
+
+En esta fuente están aprobados cuatro GameTests nuevos: cuatro caminos estrechos/anchos nativos/copiados con pagos exactos de huecos; permiso denegado sobre suelo existente sin consumo; dieciséis escaleras (cuatro direcciones × ascenso/descenso × nativo/copia) con un solo bloque faltante pagado; siete mutaciones durante callbacks (origen/modo/posición/pago/dirección/ancho/pendiente), todas sin cola/cobro/cooldown y sin sobrescribir cambios externos. Incluye también las mejoras de losas aprobadas en732. La aprobación previa 0004d37/CI47670920403 tiene igualmente736, pero no se utiliza para acreditar los tres últimos casos de intención geométrica.
+
+Sustituye pendientes734/736 hasta db3fe06. Hellspec conserva su transacción atómica revisada: no se relajaron límites ni preservación de datos/recipientes. Sin benchmark FPS/TPS, compatibilidad universal o cierre global. **El JAR directo ya entregado sigue siendo la fuente0faf4ba/727; esta ampliación no está en esa descarga ni la reemplaza silenciosamente.** Los cambios documentales posteriores no se atribuyen a esta CI.
+
+### Integración anterior aprobada: movilidad segura sobre losas
 
 Fuente `44ad965f1e41456c0120c27e29bc16843a790b77`, CI [47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622): **SUCCESS, 732 GameTests (332 actuales + 400 históricos), 220 JUnit sin fallos, errores ni omisiones**. Evidencia `/tmp/slab-launch-approved`, conteo contra esa fuente y cuatro logs runtime estrictos limpios. Cliente real y servidor empaquetado completos. Los 58 hashes congelados permanecen idénticos.
 

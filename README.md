@@ -22,6 +22,8 @@ La integración `0faf4ba` / [CI47568218040](https://github.com/Santi-PdR/Special
 
 **Mejora posterior validada, aún no incluida en ese JAR:** `44ad965` / [CI47668391622](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47668391622), **732 GameTests y 220 JUnit**, cliente y servidor completos. Axiom acepta apoyos secos de losa; Ícaro despega desde losas inferiores colocadas y encuentra salidas a media altura sin minar el apoyo. Se conserva la comprobación de huella completa, claims, fluidos y guardia de caída. [Guía de movilidad](docs/mining-rework/PLAYER-GUIDE.md).
 
+**Seguimiento posterior aprobado:** `db3fe06` / [CI47671686421](https://github.com/Santi-PdR/Special-Pickaxes/actions/runs/47671686421), **736 GameTests y220JUnit**, cliente y servidor completos. Worldloom continúa calzadas y escaleras del mismo estado existente, pagando sólo huecos, sin saltarse permisos ni sobrescribir cambios de dirección/ancho/pendiente durante callbacks. Incluye movilidad sobre losas de732. Tampoco está incluido en el JAR publicado de727.
+
 <details>
 <summary>Publicaciones históricas hasta alpha.59 — no contienen la reforma actual</summary>
 
