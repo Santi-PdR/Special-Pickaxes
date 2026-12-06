@@ -47,11 +47,19 @@ public final class FaultsongQuake {
                 if(!context.valid())return committed;
                 if(eligible(context,mob)&&mob.position().equals(position)){
                     var away=mob.position().subtract(origin).multiply(1,0,1).normalize();
-                    // This additional seismic impulse must not bypass native
-                    // knockback resistance (including changes from effect hooks).
+                    // Native knockback listeners can veto/reduce/redirect this
+                    // extra impulse too, independently of the earlier damage hook.
+                    var impulse=new net.minecraftforge.event.entity.living.LivingKnockBackEvent(mob,.9F,-away.x,-away.z);
+                    boolean cancelled=net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(impulse);
+                    if(!context.valid())return committed;
+                    if(cancelled||!eligible(context,mob)||!mob.position().equals(position))continue;
+                    double strength=impulse.getStrength(),x=impulse.getRatioX(),z=impulse.getRatioZ();
+                    if(!Double.isFinite(strength)||!Double.isFinite(x)||!Double.isFinite(z)||strength<=0)continue;
+                    var direction=new net.minecraft.world.phys.Vec3(-x,0,-z).normalize();
+                    // Keep authored maximums even if an external listener boosts strength.
                     double resistance=mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
-                    double force=Double.isFinite(resistance)?1-net.minecraft.util.Mth.clamp(resistance,0,1):0;
-                    if(force>0){mob.push(away.x*.9*force,.65*force,away.z*.9*force);mob.hasImpulse=true;}
+                    double force=Double.isFinite(resistance)?(1-net.minecraft.util.Mth.clamp(resistance,0,1))*Math.min(1,strength/.9F):0;
+                    if(force>0){mob.push(direction.x*.9*force,.65*force,direction.z*.9*force);mob.hasImpulse=true;}
                 }
             }
             if(!context.valid())return committed;
