@@ -74,4 +74,19 @@ public final class SlabLandingGameTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",batch="axiom_open_route_hazards")
+    public static void witherRoseAndPortalAirspaceNeverBecomeSafeBlinkRoutes(GameTestHelper h){
+        for(var hazard:java.util.List.of(Blocks.WITHER_ROSE,Blocks.NETHER_PORTAL,Blocks.END_PORTAL,Blocks.END_GATEWAY)){
+            var p=SeismicReworkGameTests.player(h,ArtifactKind.AXIOM);p.setPos(p.getX(),h.getLevel().getMaxBuildHeight()-24,p.getZ());p.setYRot(0);p.setXRot(0);var base=p.blockPosition();var start=p.position();
+            for(int z=0;z<=52;z++)for(int x=-1;x<=1;x++)for(int y=-1;y<=2;y++)
+                h.getLevel().setBlock(base.offset(x,y,z),(y==-1&&(z==0||z>=20)?Blocks.BEDROCK:Blocks.AIR).defaultBlockState(),2);
+            h.getLevel().setBlock(base.south(10),hazard.defaultBlockState(),2);
+            try{
+                h.assertTrue(SafeLandingSupport.hazardousBody(h.getLevel().getBlockState(base.south(10))),"fixture actually contains hazardous airspace");
+                h.assertTrue(!ArtifactSkills.use(p,p.getMainHandItem(),ArtifactKind.AXIOM)&&p.position().equals(start)&&!ArtifactState.of(p,ArtifactKind.AXIOM).contains("alternateReady"),"no movement or cooldown through hazardous open route: "+hazard);
+            }finally{h.getLevel().setBlock(base.south(10),Blocks.AIR.defaultBlockState(),2);MiningObservations.forget(p);}
+        }
+        h.succeed();
+    }
+
 }

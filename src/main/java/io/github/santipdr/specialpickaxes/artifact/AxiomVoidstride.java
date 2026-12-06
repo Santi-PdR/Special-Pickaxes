@@ -3,8 +3,6 @@ package io.github.santipdr.specialpickaxes.artifact;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
@@ -18,15 +16,11 @@ public final class AxiomVoidstride {
     private static boolean caster(HeldUtilityContext context){
         var p=context.player();return context.valid()&&!p.isPassenger()&&!p.isSleeping()&&!p.isFallFlying();
     }
-    private static boolean hazardous(net.minecraft.world.level.block.state.BlockState state){
-        return state.is(BlockTags.FIRE)||state.is(Blocks.MAGMA_BLOCK)||state.is(Blocks.CACTUS)
-                ||state.is(Blocks.SWEET_BERRY_BUSH)||state.is(Blocks.POWDER_SNOW)||state.is(Blocks.CAMPFIRE)||state.is(Blocks.SOUL_CAMPFIRE);
-    }
     private static boolean clear(ServerPlayer p,Vec3 feet){
         if(!WorldSafety.freeBody(p,feet))return false;
         var box=p.getBoundingBox().move(feet.subtract(p.position()));
         for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
-            if(hazardous(p.serverLevel().getBlockState(at)))return false;
+            if(SafeLandingSupport.hazardousBody(p.serverLevel().getBlockState(at)))return false;
         return true;
     }
     private static boolean supported(ServerPlayer p,Vec3 feet){

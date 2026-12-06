@@ -13,6 +13,13 @@ class SafeLandingSupportTests(unittest.TestCase):
             self.assertIn(term,source)
         self.assertNotIn('setBlock',source)
 
+    def test_both_routes_reject_noncolliding_damage_and_dimension_triggers(self):
+        support=(ROOT/'SafeLandingSupport.java').read_text()
+        for block in ('WITHER_ROSE','NETHER_PORTAL','END_PORTAL','END_GATEWAY'):
+            self.assertIn('Blocks.'+block,support)
+        for name in ('AxiomVoidstride.java','IcarianFlight.java'):
+            self.assertIn('SafeLandingSupport.hazardousBody(', (ROOT/name).read_text())
+
     def test_both_movement_skills_use_existing_footing_without_losing_route_checks(self):
         axiom=(ROOT/'AxiomVoidstride.java').read_text()
         flight=(ROOT/'IcarianFlight.java').read_text()

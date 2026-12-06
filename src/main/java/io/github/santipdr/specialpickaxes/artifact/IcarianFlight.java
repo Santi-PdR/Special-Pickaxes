@@ -113,8 +113,7 @@ public final class IcarianFlight {
         var box=p.getBoundingBox().move(feet.subtract(p.position()));
         for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
             var state=p.serverLevel().getBlockState(at);
-            if(state.is(net.minecraft.tags.BlockTags.FIRE)||state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)
-                    ||state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH))return false;
+            if(SafeLandingSupport.hazardousBody(state))return false;
         }return true;
     }
     /** Dry existing footing beside the opened shaft; never creates a platform or mines an exit. */
