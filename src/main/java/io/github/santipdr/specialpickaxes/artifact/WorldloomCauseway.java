@@ -28,12 +28,19 @@ public final class WorldloomCauseway {
             var steps=new ArrayList<WorkStep>(wide?192:64);
             for(int depth=1;depth<=64;depth++){
                 var row=BridgeDesign.row(floor,forward,depth,slope,wide);boolean clear=true;
+                var missing=new ArrayList<WorkStep>(row.size());
                 for(var at:row){
-                    if(!level.hasChunkAt(at)||level.isOutsideBuildHeight(at)||!level.getBlockState(at).isAir()
-                            ||!BridgeDesign.clearance(level,at)){clear=false;break;}
+                    if(!level.hasChunkAt(at)||level.isOutsideBuildHeight(at)||!BridgeDesign.clearance(level,at)){clear=false;break;}
+                    var existing=level.getBlockState(at);
+                    if(existing.isAir()){missing.add(new WorkStep.BridgePlace(at,material));continue;}
+                    // Resume an exact matching road, without replacing or paying
+                    // for its existing blocks. Never bridge past a protected span.
+                    if(existing!=material||!WorldSafety.allowed(player,ArtifactKind.WORLDLOOM,at)){clear=false;break;}
+                    if(!context.valid())return false;
+                    if(level.getBlockState(at)!=existing||!BridgeDesign.clearance(level,at)){clear=false;break;}
                 }
                 if(!clear)break;
-                for(var at:row)steps.add(new WorkStep.BridgePlace(at,material));
+                steps.addAll(missing);
             }
             if(steps.isEmpty()||!WorldSafety.allowed(player,ArtifactKind.WORLDLOOM,steps.get(0).pos())
                     ||!context.valid()||player.getOffhandItem()!=payment||payment.isEmpty()||payment.hasTag())return false;
