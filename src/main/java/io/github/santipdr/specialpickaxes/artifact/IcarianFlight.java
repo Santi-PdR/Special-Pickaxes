@@ -119,16 +119,9 @@ public final class IcarianFlight {
     }
     /** Dry existing footing beside the opened shaft; never creates a platform or mines an exit. */
     private static boolean stableEdge(ServerPlayer p,Vec3 feet){
-        var floor=BlockPos.containing(feet).below();var level=p.serverLevel();
-        if(!level.hasChunkAt(floor)||!dryExitBody(p,feet))return false;
-        var state=level.getBlockState(floor);
-        return state.getFluidState().isEmpty()&&!(state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)
-                &&state.isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)
-                &&!state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
-                &&!state.is(net.minecraft.world.level.block.Blocks.CACTUS)
-                &&!state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
-                &&!state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE);
+        return dryExitBody(p,feet)&&SafeLandingSupport.supported(p,feet);
     }
+
     /** Entire swept body and descent corridor must already be clear, loaded and dry. */
     private static boolean exitCorridor(ServerPlayer p,Vec3 landing){
         var target=new Vec3(landing.x,p.getY(),landing.z);var delta=target.subtract(p.position());
@@ -141,9 +134,9 @@ public final class IcarianFlight {
         var base=p.blockPosition();var forward=p.getDirection();
         for(var side:new net.minecraft.core.Direction[]{forward,forward.getClockWise(),forward.getCounterClockWise(),forward.getOpposite()}){
             var next=base.relative(side);
-            for(int drop=0;drop<=4;drop++){
-                var feet=new Vec3(next.getX()+.5,base.getY()-drop,next.getZ()+.5);
-                if(stableEdge(p,feet)&&exitCorridor(p,feet))return feet;
+            for(int halfStep=0;halfStep<=9;halfStep++){
+                var feet=new Vec3(next.getX()+.5,base.getY()+.5-halfStep*.5,next.getZ()+.5);
+                if(feet.y<=p.getY()&&stableEdge(p,feet)&&exitCorridor(p,feet))return feet;
             }
         }return null;
     }
@@ -165,7 +158,9 @@ public final class IcarianFlight {
         var step=delta.normalize().scale(Math.min(.18,delta.length()));
         var destination=p.position().add(step);
         var swept=p.getBoundingBox().expandTowards(step);
-        var checked=new java.util.HashSet<BlockPos>();checked.add(BlockPos.containing(landing).below());
+        var checked=new java.util.HashSet<BlockPos>();
+        var footing=p.getBoundingBox().move(landing.subtract(p.position()));int floorY=SafeLandingSupport.floorY(landing);
+        for(var cell:BlockPos.betweenClosed(BlockPos.containing(footing.minX,floorY,footing.minZ),BlockPos.containing(footing.maxX,floorY,footing.maxZ)))checked.add(cell.immutable());
         for(var cell:BlockPos.betweenClosed(BlockPos.containing(swept.minX,swept.minY,swept.minZ),BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ)))checked.add(cell.immutable());
         for(var at:checked){
             if(!WorldSafety.allowed(p,ArtifactKind.ICARUS,at)||!context.valid()||!job.valid()){
