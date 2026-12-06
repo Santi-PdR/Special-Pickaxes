@@ -47,7 +47,11 @@ public final class FaultsongQuake {
                 if(!context.valid())return committed;
                 if(eligible(context,mob)&&mob.position().equals(position)){
                     var away=mob.position().subtract(origin).multiply(1,0,1).normalize();
-                    mob.push(away.x*.9,.65,away.z*.9);mob.hasImpulse=true;
+                    // This additional seismic impulse must not bypass native
+                    // knockback resistance (including changes from effect hooks).
+                    double resistance=mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+                    double force=Double.isFinite(resistance)?1-net.minecraft.util.Mth.clamp(resistance,0,1):0;
+                    if(force>0){mob.push(away.x*.9*force,.65*force,away.z*.9*force);mob.hasImpulse=true;}
                 }
             }
             if(!context.valid())return committed;
